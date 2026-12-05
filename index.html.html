@@ -1,0 +1,3482 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI წიგნიერება — მე-10 კლასი | ინტერაქციული პლატფორმა</title>
+  <style>
+    :root {
+      --bg-dark: #090d1a;
+      --bg-card: rgba(18, 25, 48, 0.88);
+      --bg-card-solid: #121a33;
+      --border-glow: rgba(99, 102, 241, 0.38);
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --secondary: #06b6d4;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --pink: #ec4899;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --pixel-shadow: 4px 4px 0px #04060d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Sylfaen', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 72%, rgba(6, 182, 212, 0.16) 0%, transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    .pixel-border {
+      border: 2px solid var(--border-glow);
+      box-shadow: var(--pixel-shadow);
+      border-radius: 14px;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+    }
+
+    /* Header & Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(9, 13, 26, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.32);
+      padding: 10px 16px;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 3px 3px 0 #000;
+      font-size: 1.35rem;
+    }
+
+    .brand-title h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, #93c5fd, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-title span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--secondary);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--primary), #4338ca);
+      border-color: #818cf8;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.45);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .action-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s;
+      color: #fff;
+    }
+
+    .btn-download { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-open-tab { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .btn-sound { background: rgba(51, 65, 85, 0.92); border: 1px solid rgba(148, 163, 184, 0.3); }
+    .action-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 16px 90px;
+    }
+
+    .section-view {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #fff;
+    }
+
+    .btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-hover)); }
+    .btn-secondary { background: linear-gradient(135deg, var(--secondary), #0284c7); }
+    .btn-success { background: linear-gradient(135deg, var(--success), #059669); }
+    .btn-warning { background: linear-gradient(135deg, var(--accent), #d97706); }
+    .btn-danger { background: linear-gradient(135deg, var(--danger), #dc2626); }
+    .btn-pink { background: linear-gradient(135deg, var(--pink), #be185d); }
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text-main);
+    }
+
+    /* Home / Dashboard */
+    .hero-banner {
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.92), rgba(15, 23, 42, 0.96));
+      border: 2px solid rgba(99, 102, 241, 0.45);
+      border-radius: 18px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) { .hero-banner { grid-template-columns: 1fr; } }
+
+    .hero-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin: 10px 0;
+      line-height: 1.25;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .module-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .module-card {
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 2px solid rgba(99, 102, 241, 0.26);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.2s;
+    }
+
+    .module-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--secondary);
+    }
+
+    /* Crosswords */
+    .cw-layout {
+      display: grid;
+      grid-template-columns: 325px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) { .cw-layout { grid-template-columns: 1fr; } }
+
+    .cw-sidebar {
+      padding: 14px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-dark {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #0b1122;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input-dark:focus { border-color: var(--secondary); }
+
+    .diff-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .filter-chip {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: #818cf8;
+    }
+
+    .cw-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
+    }
+
+    .cw-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cw-item:hover { border-color: var(--secondary); }
+    .cw-item.active { border-color: var(--accent); background: rgba(99, 102, 241, 0.24); }
+    .cw-item.solved { border-left: 4px solid var(--success); }
+
+    .cw-workspace { padding: 18px; }
+
+    .cw-board-wrap {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 850px) { .cw-board-wrap { grid-template-columns: 1fr; } }
+
+    .cw-grid {
+      display: inline-grid;
+      gap: 2px;
+      background: #070b14;
+      padding: 8px;
+      border-radius: 12px;
+      border: 2px solid rgba(99, 102, 241, 0.4);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .cw-cell {
+      width: 34px;
+      height: 34px;
+      position: relative;
+      background: #0d1426;
+      border-radius: 4px;
+    }
+
+    .cw-cell.active-letter { background: #1e293b; border: 1px solid #475569; }
+    .cw-cell.highlighted-word { background: rgba(99, 102, 241, 0.3); border-color: #818cf8; }
+    .cw-cell.focused-cell { background: rgba(245, 158, 11, 0.35); border: 2px solid #f59e0b; }
+    .cw-cell.correct-cell input { color: #34d399; background: rgba(16, 185, 129, 0.16); }
+    .cw-cell.wrong-cell input { color: #f87171; background: rgba(239, 68, 68, 0.22); }
+
+    .cw-num {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: #38bdf8;
+      pointer-events: none;
+    }
+
+    .cw-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: #fff;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .cw-clues {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) { .cw-clues { grid-template-columns: 1fr; } }
+
+    .clue-box {
+      background: rgba(15, 23, 42, 0.78);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .clue-item {
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+
+    .clue-item:hover, .clue-item.active-clue {
+      background: rgba(99, 102, 241, 0.32);
+      color: #fff;
+    }
+
+    /* Pixel Game */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .char-card {
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid rgba(148, 163, 184, 0.24);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .char-card:hover { border-color: var(--secondary); transform: translateY(-2px); }
+    .char-card.selected {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.18);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.28);
+    }
+
+    .game-arena-wrap {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) { .game-arena-wrap { grid-template-columns: 1fr; } }
+
+    canvas#gameCanvas {
+      width: 100%;
+      max-width: 740px;
+      height: auto;
+      background: #070b14;
+      border: 3px solid #6366f1;
+      border-radius: 14px;
+      display: block;
+      margin: 0 auto;
+      image-rendering: pixelated;
+    }
+
+    .dpad-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .dpad-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: #1e293b;
+      border: 2px solid #475569;
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .dpad-btn:active { background: var(--primary); }
+
+    /* Mockups */
+    .mockup-stage {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) { .mockup-stage { grid-template-columns: 1fr; } }
+
+    .node-btn { cursor: pointer; transition: all 0.18s; }
+    .node-btn:hover { filter: brightness(1.18); transform: scale(1.02); }
+
+    /* Turing Test */
+    .turing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 820px) { .turing-grid { grid-template-columns: 1fr; } }
+
+    .participant-card {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(99, 102, 241, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .participant-card.revealed-human { border-color: #10b981; box-shadow: 0 0 18px rgba(16, 185, 129, 0.25); }
+    .participant-card.revealed-ai { border-color: #06b6d4; box-shadow: 0 0 18px rgba(6, 182, 212, 0.25); }
+
+    .turing-bubble {
+      background: rgba(30, 41, 59, 0.88);
+      padding: 13px;
+      border-radius: 12px;
+      min-height: 92px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .sim-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .rate-stars { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    .rate-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fbbf24;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .rate-btn.active, .rate-btn:hover { background: #f59e0b; color: #090d1a; }
+
+    /* DEEPFAKE VS REAL MODULE + DISCUSSION CHAT */
+    .df-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .df-pair-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .df-pair-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: #16203c;
+      color: #e2e8f0;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .df-pair-btn:hover { border-color: var(--secondary); }
+    .df-pair-btn.active { background: linear-gradient(135deg, var(--pink), var(--primary)); border-color: #fff; color: #fff; }
+    .df-pair-btn.solved-pair { border-color: var(--success); box-shadow: inset 0 0 0 1px var(--success); }
+
+    .df-main-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) { .df-main-layout { grid-template-columns: 1fr; } }
+
+    .df-images-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) { .df-images-grid { grid-template-columns: 1fr; } }
+
+    .df-img-card {
+      background: rgba(12, 18, 36, 0.94);
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .df-img-card.is-deepfake-revealed { border-color: #f43f5e; box-shadow: 0 0 18px rgba(244, 63, 94, 0.28); }
+    .df-img-card.is-real-revealed { border-color: #10b981; box-shadow: 0 0 18px rgba(16, 185, 129, 0.28); }
+
+    .df-svg-frame {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #060913;
+    }
+
+    .df-svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .df-meta-box {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.65);
+      padding: 8px 10px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+
+    .df-discussion-box {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      height: 620px;
+    }
+
+    .df-char-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .df-char-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #f8fafc;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .df-char-pill:hover, .df-char-pill.active {
+      background: var(--primary);
+      border-color: #a5b4fc;
+    }
+
+    /* Chatbot & Floating Drawer */
+    .chat-container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      height: 74vh;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(6, 182, 212, 0.38);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--primary), #4338ca);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .msg-mini-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .msg-mini-btn:hover { background: var(--primary); color: #fff; }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 10px 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .chip-btn {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover { background: var(--primary); color: #fff; }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .floating-bot-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 65;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(6, 182, 212, 0.45);
+    }
+
+    .floating-chat-drawer {
+      position: fixed;
+      bottom: 78px;
+      right: 20px;
+      width: 380px;
+      max-width: calc(100vw - 28px);
+      height: 490px;
+      max-height: 74vh;
+      z-index: 80;
+      background: #0f172a;
+      border: 2px solid var(--secondary);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .floating-chat-drawer.open { display: flex; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+      border-radius: 18px;
+      background: #111827;
+      border: 2px solid var(--accent);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .toast {
+      position: fixed;
+      top: 78px;
+      right: 20px;
+      z-index: 130;
+      background: #1e293b;
+      border-left: 4px solid var(--success);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      font-weight: 600;
+      font-size: 0.88rem;
+      max-width: 380px;
+      display: none;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #090d1a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Top Bar -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">🤖</div>
+        <div class="brand-title">
+          <h1>AI წიგნიერება • მე-10 კლასი</h1>
+          <span>ინტერაქციული სასწავლო პლატფორმა</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="mainNav">
+        <button type="button" class="nav-btn active" data-tab="home">🏠 მთავარი</button>
+        <button type="button" class="nav-btn" data-tab="crosswords">🧩 40 კროსვორდი</button>
+        <button type="button" class="nav-btn" data-tab="game">🕹️ პიქსელ-თამაში</button>
+        <button type="button" class="nav-btn" data-tab="mockups">🏛️ ინტერაქციული მაკეტები</button>
+        <button type="button" class="nav-btn" data-tab="turing">🧪 ტურინგის ტესტი</button>
+        <button type="button" class="nav-btn" data-tab="deepfake">🕵️ დიფფეიკი vs რეალური</button>
+        <button type="button" class="nav-btn" data-tab="chatbot">🤖 ბოტი „გონი“</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="action-btn btn-open-tab" id="btnOpenDirect">🔗 პირდაპირი გახსნა</button>
+        <button type="button" class="action-btn btn-download" id="btnDownloadHtml">⬇️ HTML ფაილი</button>
+        <button type="button" class="action-btn btn-sound" id="btnToggleSound">🔊 ხმა</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HOME -->
+    <section id="tab-home" class="section-view active">
+      <div class="hero-banner">
+        <div>
+          <span class="badge-pill" style="background: rgba(99,102,241,0.25); color: #a5b4fc; border: 1px solid #6366f1;">
+            ✨ მე-10 კლასის AI წიგნიერების სრული პლატფორმა
+          </span>
+          <h2 class="hero-title">ისწავლე AI პრაქტიკაში: 40 კროსვორდი, პიქსელ-თამაში, ტურინგის ტესტი და დიფფეიკის ლაბორატორია</h2>
+          <p style="color: #cbd5e1; margin-bottom: 16px; font-size: 0.94rem;">
+            მონაწილეობენ პიქსელური გმირები: <b>გიგი, თეა, სალი, ნინი, პაატა, ირაკლი და ლიზი</b>. ყველა ღილაკი, სიმულატორი, დისკუსიის ჩატი და AI ბოტი „გონი“ სრულად ფუნქციურია.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" class="btn btn-primary" onclick="switchTab('crosswords')">🧩 40 კროსვორდი</button>
+            <button type="button" class="btn btn-warning" onclick="switchTab('game')">🕹️ პიქსელ-თამაში</button>
+            <button type="button" class="btn btn-pink" onclick="switchTab('deepfake')">🕵️ დიფფეიკი vs რეალური</button>
+            <button type="button" class="btn btn-secondary" onclick="switchTab('turing')">🧪 ტურინგის ტესტი</button>
+          </div>
+        </div>
+
+        <div class="pixel-border" style="padding: 18px; text-align: center; background: rgba(12, 18, 36, 0.92);">
+          <div style="font-size: 0.84rem; color: #38bdf8; font-weight: 700; margin-bottom: 6px;">საერთო პროგრესი</div>
+          <div style="font-size: 2.1rem; font-weight: 900; color: #fbbf24;" id="homeScoreDisplay">0 ქულა</div>
+          <div style="margin: 12px 0; background: #1e293b; height: 11px; border-radius: 999px; overflow: hidden;">
+            <div id="homeProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #10b981, #06b6d4, #ec4899); transition: width 0.35s;"></div>
+          </div>
+          <div style="font-size: 0.8rem; color: #94a3b8;" id="homeProgressText">კროსვორდი: 0/40 • თამაში: 0/3 • დიფფეიკი: 0/10</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(99,102,241,0.2); color: #818cf8;">🧩</div>
+          <div>
+            <div style="font-size: 1.3rem; font-weight: 800;">40 თემა</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">14 მარტივი, 13 საშუალო, 13 რთული</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(245,158,11,0.2); color: #fbbf24;">👾</div>
+          <div>
+            <div style="font-size: 1.3rem; font-weight: 800;">7 პერსონაჟი</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">გიგი, თეა, სალი, ნინი, პაატა, ირაკლი, ლიზი</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(236,72,153,0.2); color: #f472b6;">🕵️</div>
+          <div>
+            <div style="font-size: 1.3rem; font-weight: 800;">10 წყვილი</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">დიფფეიკი vs რეალური + დისკუსია</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(16,185,129,0.2); color: #34d399;">🤖</div>
+          <div>
+            <div style="font-size: 1.3rem; font-weight: 800;">ბოტი „გონი“</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">პასუხობს ნებისმიერ კითხვას</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-cards">
+        <div class="module-card">
+          <div>
+            <span class="badge-pill" style="background: rgba(99,102,241,0.2); color: #a5b4fc;">კროსვორდები</span>
+            <h3 style="margin: 10px 0 6px;">🧩 40 თემატური კროსვორდი</h3>
+            <p style="color: var(--text-muted); font-size: 0.86rem;">სამი სირთულის დონე, ძიება, კლავიატურით/მაუსით ნავიგაცია, შემოწმება, მინიშნება და პასუხის ჩვენება.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="switchTab('crosswords')">გახსენი კროსვორდები →</button>
+        </div>
+
+        <div class="module-card">
+          <div>
+            <span class="badge-pill" style="background: rgba(245,158,11,0.2); color: #fbbf24;">3-დონიანი თამაში</span>
+            <h3 style="margin: 10px 0 6px;">🕹️ პიქსელ-თამაში</h3>
+            <p style="color: var(--text-muted); font-size: 0.86rem;">აირჩიე გიგი, თეა, სალი, ნინი, პაატა, ირაკლი ან ლიზი, გაიარე 3 დონე და მიიღე სერტიფიკატი.</p>
+          </div>
+          <button type="button" class="btn btn-warning" onclick="switchTab('game')">დაიწყე თამაში →</button>
+        </div>
+
+        <div class="module-card">
+          <div>
+            <span class="badge-pill" style="background: rgba(236,72,153,0.2); color: #f472b6;">ახალი მოდული</span>
+            <h3 style="margin: 10px 0 6px;">🕵️ დიფფეიკი vs რეალური (10 წყვილი)</h3>
+            <p style="color: var(--text-muted); font-size: 0.86rem;">ამოიცანი ყალბი და რეალური სურათები, გამოიყენე ლუპის მინიშნება და იმსჯელე 7 გმირთან დისკუსიის ჩატში.</p>
+          </div>
+          <button type="button" class="btn btn-pink" onclick="switchTab('deepfake')">გახსენი ლაბორატორია →</button>
+        </div>
+
+        <div class="module-card">
+          <div>
+            <span class="badge-pill" style="background: rgba(6,182,212,0.2); color: #22d3ee;">ინტერაქციული სქემები</span>
+            <h3 style="margin: 10px 0 6px;">🏛️ ინტერაქციული მაკეტები</h3>
+            <p style="color: var(--text-muted); font-size: 0.86rem;">დააწკაპუნე ნეირონულ ქსელზე, ML ციკლზე, ტოკენიზაციასა და AI ეთიკის რადარზე განმარტებებისთვის.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="switchTab('mockups')">მაკეტების ნახვა →</button>
+        </div>
+
+        <div class="module-card">
+          <div>
+            <span class="badge-pill" style="background: rgba(168,85,247,0.2); color: #d8b4fe;">ექსპერიმენტი</span>
+            <h3 style="margin: 10px 0 6px;">🧪 ტურინგის ტესტი</h3>
+            <p style="color: var(--text-muted); font-size: 0.86rem;">გამომცდელის როლი (A vs B), ELIZA vs LLM vs ადამიანის შედარება, ვარსკვლავებით შეფასება და თეორია.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="switchTab('turing')">ტურინგის ტესტი →</button>
+        </div>
+
+        <div class="module-card">
+          <div>
+            <span class="badge-pill" style="background: rgba(16,185,129,0.2); color: #34d399;">AI ასისტენტი</span>
+            <h3 style="margin: 10px 0 6px;">🤖 ბოტი „გონი“</h3>
+            <p style="color: var(--text-muted); font-size: 0.86rem;">აკრიფე ნებისმიერი კითხვა სასწავლო პროგრამიდან, მიიღე განმარტება, კოპირება და ხმოვანი წაკითხვა.</p>
+          </div>
+          <button type="button" class="btn btn-success" onclick="switchTab('chatbot')">ესაუბრე „გონის“ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 40 CROSSWORDS -->
+    <section id="tab-crosswords" class="section-view">
+      <div class="cw-layout">
+        <aside class="pixel-border cw-sidebar">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:0.95rem;">📚 40 კროსვორდი</strong>
+            <span class="badge-pill" style="background:rgba(16,185,129,0.2); color:#34d399;" id="cwSolvedBadge">0/40</span>
+          </div>
+          <input type="text" id="cwSearchInput" class="input-dark" placeholder="მოძებნე თემა ან ნომერი..." />
+          <div class="diff-filters" id="cwDiffFilters">
+            <button type="button" class="filter-chip active" data-diff="all">ყველა (40)</button>
+            <button type="button" class="filter-chip" data-diff="მარტივი">მარტივი (14)</button>
+            <button type="button" class="filter-chip" data-diff="საშუალო">საშუალო (13)</button>
+            <button type="button" class="filter-chip" data-diff="რთული">რთული (13)</button>
+          </div>
+          <div class="cw-list" id="cwTopicList"></div>
+        </aside>
+
+        <div class="pixel-border cw-workspace">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:1px solid rgba(148,163,184,0.2); padding-bottom:12px;">
+            <div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span class="badge-pill" style="background:rgba(99,102,241,0.25); color:#a5b4fc;" id="cwActiveNumber">#1 / 40</span>
+                <span class="badge-pill" style="background:rgba(30,41,59,0.9);" id="cwActiveDiff">მარტივი</span>
+                <span class="badge-pill" style="background:rgba(16,185,129,0.16); color:#34d399;" id="cwStatusTag">⏳ მიმდინარე</span>
+              </div>
+              <h2 id="cwActiveTitle" style="font-size:1.25rem; margin-top:6px;"></h2>
+              <p id="cwActiveDesc" style="font-size:0.86rem; color:var(--text-muted);"></p>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-success" id="btnCwCheck">✔ შემოწმება</button>
+              <button type="button" class="btn btn-warning" id="btnCwHint">💡 მინიშნება</button>
+              <button type="button" class="btn btn-secondary" id="btnCwReveal">👁 პასუხი</button>
+              <button type="button" class="btn btn-ghost" id="btnCwClear">↺ გასუფთავება</button>
+            </div>
+          </div>
+
+          <div id="cwActiveClueBanner" style="margin-top:12px; padding:10px 14px; border-radius:10px; background:rgba(99,102,241,0.16); border:1px solid rgba(99,102,241,0.38); font-size:0.88rem;">
+            დააწკაპუნე კროსვორდის უჯრაზე ან განმარტებაზე სიტყვის ჩასაწერად.
+          </div>
+
+          <div class="cw-board-wrap">
+            <div id="cwGridContainer" class="cw-grid"></div>
+            <div class="cw-clues">
+              <div class="clue-box">
+                <h4 style="color:#38bdf8; margin-bottom:8px; font-size:0.92rem;">➡ თარაზულად (Across)</h4>
+                <div id="cwCluesAcross"></div>
+              </div>
+              <div class="clue-box">
+                <h4 style="color:#fbbf24; margin-bottom:8px; font-size:0.92rem;">⬇ შვეულად (Down)</h4>
+                <div id="cwCluesDown"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 3-LEVEL PIXEL GAME -->
+    <section id="tab-game" class="section-view">
+      <div class="pixel-border" style="padding:18px; margin-bottom:16px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <h2 style="font-size:1.3rem;">🕹️ სამდონიანი საგანმანათლებლო პიქსელ-თამაში</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted);">
+              აირჩიე გმირი (გიგი, თეა, სალი, ნინი, პაატა, ირაკლი ან ლიზი), შეაგროვე 4 AI კრისტალი, უპასუხე კითხვებს და გაიარე პორტალი!
+            </p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn btn-primary level-select-btn" data-lvl="1">დონე 1</button>
+            <button type="button" class="btn btn-ghost level-select-btn" data-lvl="2">დონე 2</button>
+            <button type="button" class="btn btn-ghost level-select-btn" data-lvl="3">დონე 3</button>
+            <button type="button" class="btn btn-secondary" id="btnResetLevel">🔄 თავიდან</button>
+            <button type="button" class="btn btn-warning" id="btnShowCert" style="display:none;">🏆 სერტიფიკატი</button>
+          </div>
+        </div>
+
+        <div class="char-grid" id="characterSelector"></div>
+      </div>
+
+      <div class="game-arena-wrap">
+        <div class="pixel-border" style="padding:14px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:0.86rem; font-weight:700;">
+            <span id="gameHudLevel" style="color:#38bdf8;">დონე 1</span>
+            <span id="gameHudChar" style="color:#fbbf24;">გმირი: გიგი</span>
+            <span id="gameHudCrystals" style="color:#34d399;">კრისტალები: 0/4</span>
+            <span id="gameHudLives">სიცოცხლე: ❤️❤️❤️</span>
+          </div>
+
+          <canvas id="gameCanvas" width="640" height="400"></canvas>
+
+          <div class="dpad-controls">
+            <div></div>
+            <button type="button" class="dpad-btn" id="btnMoveUp">▲</button>
+            <div></div>
+            <button type="button" class="dpad-btn" id="btnMoveLeft">◀</button>
+            <button type="button" class="dpad-btn" id="btnMoveDown">▼</button>
+            <button type="button" class="dpad-btn" id="btnMoveRight">▶</button>
+          </div>
+        </div>
+
+        <aside class="pixel-border" style="padding:16px; display:flex; flex-direction:column; gap:14px;">
+          <div id="selectedCharDetails"></div>
+          <div style="background:rgba(15,23,42,0.85); padding:12px; border-radius:12px; border:1px solid rgba(148,163,184,0.2);">
+            <div style="font-weight:800; font-size:0.88rem; margin-bottom:6px; color:#a5b4fc;">დონეების სტატუსი</div>
+            <div id="levelProgressList" style="font-size:0.84rem; display:flex; flex-direction:column; gap:5px;"></div>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+            <b>წესები:</b> გამოიყენე ისრები, WASD ან ეკრანის ღილაკები. 💎 კრისტალზე მისვლას მოჰყვება AI კითხვა, ხოლო 👾 ფეიკ-ბოტებთან შეჯახება გაკარგვინებს სიცოცხლეს.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE MOCKUPS -->
+    <section id="tab-mockups" class="section-view">
+      <div class="pixel-border" style="padding:18px; margin-bottom:16px;">
+        <h2 style="font-size:1.3rem; margin-bottom:6px;">🏛️ ინტერაქციული საგანმანათლებლო მაკეტები</h2>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+          დააწკაპუნე ნებისმიერ ელემენტზე ან შრეზე, რომ მარჯვენა პანელზე მიიღო სრული განმარტება და მაგალითი.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;" id="mockupSelector">
+          <button type="button" class="btn btn-primary" data-mockup="nn">🧠 ნეირონული ქსელი</button>
+          <button type="button" class="btn btn-ghost" data-mockup="ml">⚙️ ML ციკლი</button>
+          <button type="button" class="btn btn-ghost" data-mockup="llm">📝 LLM ტოკენიზაცია</button>
+          <button type="button" class="btn btn-ghost" data-mockup="ethics">🛡️ AI ეთიკის რადარი</button>
+        </div>
+      </div>
+
+      <div class="mockup-stage">
+        <div class="pixel-border" id="mockupVisualArea" style="padding:20px; min-height:370px; display:flex; flex-direction:column; justify-content:center; align-items:center;"></div>
+        <div class="pixel-border" id="mockupExplanationArea" style="padding:20px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- 5. TURING TEST -->
+    <section id="tab-turing" class="section-view">
+      <div class="pixel-border" style="padding:18px; margin-bottom:16px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <span class="badge-pill" style="background:rgba(168,85,247,0.22); color:#e9d5ff; margin-bottom:6px;">🧪 ალან ტურინგი (1950) • იმიტაციის თამაში</span>
+            <h2 style="font-size:1.35rem;">ტურინგის ტესტის ინტერაქციული ლაბორატორია</h2>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;" id="turingModeTabs">
+            <button type="button" class="btn btn-primary" data-tmode="judge">⚖️ გამომცდელი (A vs B)</button>
+            <button type="button" class="btn btn-ghost" data-tmode="simulator">🤖 ELIZA vs LLM vs ადამიანი</button>
+            <button type="button" class="btn btn-ghost" data-tmode="theory">📚 თეორია</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="turing-mode-judge" class="pixel-border" style="padding:20px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge-pill" style="background:rgba(99,102,241,0.25); color:#a5b4fc;" id="turingRoundBadge">რაუნდი #1</span>
+            <span class="badge-pill" style="background:rgba(16,185,129,0.22); color:#34d399;" id="turingScoreBadge">სწორი ამოცნობა: 0 / 0</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn btn-warning" id="btnTuringHint">💡 მინიშნება</button>
+            <button type="button" class="btn btn-secondary" id="btnTuringStats">📊 სტატისტიკა</button>
+            <button type="button" class="btn btn-ghost" id="btnTuringReset">🔄 თავიდან დაწყება</button>
+          </div>
+        </div>
+
+        <div style="background:rgba(15,23,42,0.85); padding:14px; border-radius:12px; border:1px solid rgba(148,163,184,0.22);">
+          <div style="font-size:0.84rem; color:#38bdf8; font-weight:700; margin-bottom:8px;">აირჩიე მზა კითხვა ან აკრიფე შენი შეკითხვა:</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="turingPresetQuestions"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input type="text" id="turingCustomInput" class="input-dark" style="flex:1; min-width:220px;" placeholder="აკრიფე კითხვა ორივე მონაწილისთვის..." />
+            <button type="button" class="btn btn-primary" id="btnTuringAskCustom">📨 გაგზავნა</button>
+            <button type="button" class="btn btn-secondary" id="btnTuringAskPreset">🎲 შემთხვევითი კითხვა</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; padding:11px 14px; border-radius:10px; background:rgba(99,102,241,0.16); border:1px solid rgba(99,102,241,0.4); font-size:0.92rem;">
+          <b>💬 კითხვა:</b> <span id="turingCurrentQuestionText"></span>
+        </div>
+
+        <div class="turing-grid">
+          <div class="participant-card" id="cardParticipantA">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h3 style="color:#38bdf8; font-size:1.08rem;">👤 მონაწილე A</h3>
+                <span id="badgeRevealA" class="badge-pill" style="background:rgba(148,163,184,0.2); color:#cbd5e1;">ფარულია</span>
+              </div>
+              <div class="turing-bubble" id="textParticipantA"></div>
+            </div>
+            <button type="button" class="btn btn-success" id="btnChooseA">✅ A არის ადამიანი</button>
+          </div>
+
+          <div class="participant-card" id="cardParticipantB">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h3 style="color:#fbbf24; font-size:1.08rem;">👤 მონაწილე B</h3>
+                <span id="badgeRevealB" class="badge-pill" style="background:rgba(148,163,184,0.2); color:#cbd5e1;">ფარულია</span>
+              </div>
+              <div class="turing-bubble" id="textParticipantB"></div>
+            </div>
+            <button type="button" class="btn btn-success" id="btnChooseB">✅ B არის ადამიანი</button>
+          </div>
+        </div>
+
+        <div id="turingFeedbackBox" style="display:none; margin-top:14px; padding:14px; border-radius:12px; background:rgba(15,23,42,0.95); border:2px solid #6366f1;">
+          <div id="turingFeedbackText" style="font-size:0.9rem; margin-bottom:10px;"></div>
+          <button type="button" class="btn btn-primary" id="btnTuringNextRound">➡️ შემდეგი რაუნდი</button>
+        </div>
+      </div>
+
+      <div id="turing-mode-simulator" class="pixel-border" style="display:none; padding:20px;">
+        <h3 style="font-size:1.15rem; color:#38bdf8; margin-bottom:6px;">🤖 AI-ის გასატეხი სიმულატორი (ELIZA vs LLM vs ადამიანი)</h3>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">შეარჩიე კატეგორია, შეადარე პასუხები და შეაფასე თითოეული 1-დან 5 ვარსკვლავამდე.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;" id="simCategoryButtons"></div>
+        <div style="background:rgba(99,102,241,0.16); border:1px solid rgba(99,102,241,0.4); padding:10px 14px; border-radius:10px; font-size:0.9rem;">
+          <b>🎯 შეკითხვა:</b> <span id="simActiveQuestion"></span>
+        </div>
+        <div class="sim-compare-grid" id="simCardsContainer"></div>
+      </div>
+
+      <div id="turing-mode-theory" class="pixel-border" style="display:none; padding:20px;">
+        <h3 style="font-size:1.2rem; color:#fbbf24; margin-bottom:12px;">📚 ტურინგის ტესტი (1950) და ჩინური ოთახის არგუმენტი (1980)</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+          <div style="background:rgba(15,23,42,0.88); padding:14px; border-radius:12px; border:1px solid rgba(99,102,241,0.35);">
+            <h4 style="color:#38bdf8; margin-bottom:6px;">1. ალან ტურინგი (1950)</h4>
+            <p style="font-size:0.86rem; color:#cbd5e1;">სტატიაში „გამოთვლითი მანქანები და ინტელექტი“ ტურინგმა „იმიტაციის თამაში“ შემოგვთავაზა მანქანის სასაუბრო უნარის შესაფასებლად.</p>
+          </div>
+          <div style="background:rgba(15,23,42,0.88); padding:14px; border-radius:12px; border:1px solid rgba(16,185,129,0.35);">
+            <h4 style="color:#34d399; margin-bottom:6px;">2. იმიტაციის თამაში</h4>
+            <p style="font-size:0.86rem; color:#cbd5e1;">მოსამართლე (C) ტექსტური კითხვებით ესაუბრება A და B მონაწილეებს და ცდილობს ამოიცნოს, რომელია ადამიანი და რომელი — კომპიუტერი.</p>
+          </div>
+          <div style="background:rgba(15,23,42,0.88); padding:14px; border-radius:12px; border:1px solid rgba(245,158,11,0.35);">
+            <h4 style="color:#fbbf24; margin-bottom:6px;">3. ჩინური ოთახი (ჯონ სერლი)</h4>
+            <p style="font-size:0.86rem; color:#cbd5e1;">წესების მიხედვით სიმბოლოების გადაწყობა (სინტაქსი) ყოველთვის არ ნიშნავს მნიშვნელობის გააზრებას (სემანტიკას).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DEEPFAKE VS REAL (10 IMAGE PAIRS + DISCUSSION CHAT) -->
+    <section id="tab-deepfake" class="section-view">
+      <div class="pixel-border" style="padding:18px; margin-bottom:14px;">
+        <div class="df-topbar">
+          <div>
+            <span class="badge-pill" style="background:rgba(236,72,153,0.22); color:#f9a8d4; margin-bottom:5px;">🕵️ ვიზუალური ფორენსიკა • 10 სურათის წყვილი</span>
+            <h2 style="font-size:1.32rem;">დიფფეიკი vs რეალური — ამოიცანი ყალბი გამოსახულება</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted);" id="dfPairSubtitle"></p>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <span class="badge-pill" style="background:rgba(16,185,129,0.2); color:#34d399;" id="dfScoreBadge">ქულა: 0 / 10</span>
+            <button type="button" class="btn btn-secondary" id="btnDfLoupe">🔍 ლუპით დაკვირვება / მინიშნება</button>
+            <button type="button" class="btn btn-primary" id="btnDfNextPair">➡️ შემდეგი წყვილი</button>
+            <button type="button" class="btn btn-ghost" id="btnDfResetAll">🔄 თავიდან</button>
+          </div>
+        </div>
+
+        <div class="df-pair-pills" id="dfPairSelector"></div>
+      </div>
+
+      <div class="df-main-layout">
+        <!-- Left: Pair A vs Pair B -->
+        <div>
+          <div class="df-images-grid">
+            <div class="df-img-card" id="dfCardA">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong style="color:#38bdf8;">🖼 სურათი A</strong>
+                  <span class="badge-pill" id="dfVerdictA" style="background:rgba(148,163,184,0.2); color:#cbd5e1;">შესამოწმებელი</span>
+                </div>
+                <div class="df-svg-frame" id="dfSvgA"></div>
+                <div class="df-meta-box" id="dfMetaA" style="margin-top:8px;"></div>
+              </div>
+              <button type="button" class="btn btn-danger" id="btnChooseFakeA">🚨 ავირჩიე: A დიფფეიქია</button>
+            </div>
+
+            <div class="df-img-card" id="dfCardB">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong style="color:#fbbf24;">🖼 სურათი B</strong>
+                  <span class="badge-pill" id="dfVerdictB" style="background:rgba(148,163,184,0.2); color:#cbd5e1;">შესამოწმებელი</span>
+                </div>
+                <div class="df-svg-frame" id="dfSvgB"></div>
+                <div class="df-meta-box" id="dfMetaB" style="margin-top:8px;"></div>
+              </div>
+              <button type="button" class="btn btn-danger" id="btnChooseFakeB">🚨 ავირჩიე: B დიფფეიქია</button>
+            </div>
+          </div>
+
+          <div class="pixel-border" id="dfExplanationPanel" style="margin-top:14px; padding:16px;">
+            <div style="font-weight:800; color:#f472b6; margin-bottom:6px;">🔬 ანალიზის შედეგი</div>
+            <div id="dfExplanationText" style="font-size:0.9rem; color:#cbd5e1;">
+              დააკვირდი ორივე სურათის დეტალებს, გამოიყენე „🔍 ლუპით დაკვირვება / მინიშნება“ ან მონიშნე რომელია დიფფეიკი!
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Embedded Discussion Chat with all 7 characters -->
+        <div class="pixel-border df-discussion-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <div>
+              <h3 style="font-size:1rem; color:#38bdf8;">💬 დისკუსიის ჩატი (7 გმირი)</h3>
+              <span style="font-size:0.75rem; color:var(--text-muted);">გიგი, თეა, სალი, ნინი, პაატა, ირაკლი, ლიზი</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-secondary" id="btnDfTeamAnalyze" style="padding:5px 10px; font-size:0.76rem;">👥 გუნდის აზრი</button>
+              <button type="button" class="btn btn-ghost" id="btnDfClearChat" style="padding:5px 10px; font-size:0.76rem;">🧹</button>
+            </div>
+          </div>
+
+          <div class="df-char-strip" id="dfCharacterStrip"></div>
+
+          <div class="chat-messages" id="dfDiscussionMessages" style="padding:8px;"></div>
+
+          <form class="chat-input-row" id="dfDiscussionForm" style="padding:8px 0 0;">
+            <input type="text" id="dfDiscussionInput" class="input-dark" style="padding:8px 11px; font-size:0.86rem;" placeholder="დაწერე შენი ვარაუდი ან კითხვა გუნდთან..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary" style="padding:8px 13px;">➤</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. AI CHATBOT „გონი“ -->
+    <section id="tab-chatbot" class="section-view">
+      <div class="pixel-border chat-container">
+        <div style="padding:12px 16px; border-bottom:1px solid rgba(148,163,184,0.2); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#06b6d4,#6366f1); display:flex; align-items:center; justify-content:center; font-size:1.25rem;">🤖</div>
+            <div>
+              <h3 style="font-size:1rem;">AI ბოტი „გონი“ (მე-10 კლასის სრული პროგრამა)</h3>
+              <span style="font-size:0.76rem; color:#34d399;">● პასუხობს აკრეფილ კითხვებს 40-ვე თემაზე, დიფფეიკსა და ტურინგის ტესტზე</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary" id="btnBotRandomQuiz" style="padding:6px 11px; font-size:0.78rem;">🎯 გამომცადე</button>
+            <button type="button" class="btn btn-ghost" id="btnClearChat" style="padding:6px 11px; font-size:0.78rem;">🗑️ გასუფთავება</button>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="quick-chips" id="chatQuickChips">
+          <button type="button" class="chip-btn" data-q="რა არის ხელოვნური ინტელექტი?">რა არის AI?</button>
+          <button type="button" class="chip-btn" data-q="როგორ ამოვიცნოთ დიფფეიკი?">დიფფეიკის ნიშნები</button>
+          <button type="button" class="chip-btn" data-q="რა არის ტურინგის ტესტი და ჩინური ოთახი?">ტურინგის ტესტი</button>
+          <button type="button" class="chip-btn" data-q="რა განსხვავებაა ზედამხედველობით და განმამტკიცებელ სწავლებას შორის?">ML ტიპები</button>
+          <button type="button" class="chip-btn" data-q="მომეცი კროსვორდის მინიშნება">კროსვორდის მინიშნება</button>
+        </div>
+
+        <form class="chat-input-row" id="chatForm">
+          <input type="text" id="chatInput" class="input-dark" placeholder="აკრიფე ნებისმიერი კითხვა AI წიგნიერების პროგრამიდან..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary">გაგზავნა ➤</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Quick Bot -->
+  <div class="floating-chat-drawer" id="floatingChatDrawer">
+    <div style="padding:10px 14px; background:linear-gradient(135deg,#1e1b4b,#0f172a); border-bottom:1px solid rgba(6,182,212,0.4); display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:0.88rem;">🤖 „გონი“ • სწრაფი ჩატი</strong>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="msg-mini-btn" id="btnExpandBot">↗️</button>
+        <button type="button" class="msg-mini-btn" id="btnCloseFloatBot">✖</button>
+      </div>
+    </div>
+    <div class="chat-messages" id="floatingChatMessages" style="padding:10px; font-size:0.84rem;"></div>
+    <form class="chat-input-row" id="floatingChatForm" style="padding:8px;">
+      <input type="text" id="floatingChatInput" class="input-dark" style="padding:8px 10px; font-size:0.84rem;" placeholder="ჰკითხე „გონის“..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary" style="padding:8px 12px;">➤</button>
+    </form>
+  </div>
+
+  <button type="button" class="floating-bot-btn" id="floatingBotBtn">🤖 ბოტი „გონი“</button>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="gameModal">
+    <div class="modal-card" id="gameModalContent"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SAFE AUDIO + TOAST + GLOBAL ERROR BOUNDARY
+       ========================================================================= */
+    let soundEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq = 440, type = 'sine', duration = 0.1, vol = 0.06) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (err) {
+        // Ignore audio block before user interaction
+      }
+    }
+
+    function playSuccessSound() {
+      playTone(523.25, 'triangle', 0.11);
+      setTimeout(() => playTone(659.25, 'triangle', 0.11), 95);
+      setTimeout(() => playTone(783.99, 'triangle', 0.2), 190);
+    }
+
+    function playErrorSound() {
+      playTone(220, 'sawtooth', 0.16);
+      setTimeout(() => playTone(175, 'sawtooth', 0.2), 130);
+    }
+
+    function showToast(msg, borderColor = '#10b981') {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.style.borderLeftColor = borderColor;
+      t.style.display = 'block';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    window.addEventListener('error', (event) => {
+      showToast('⚠️ მოხდა მცირე შეცდომა, აპლიკაცია განაგრძობს მუშაობას.', '#ef4444');
+      console.error(event.error || event.message);
+    });
+
+    /* =========================================================================
+       2. GLOBAL STATE & PROGRESS
+       ========================================================================= */
+    const state = {
+      solvedCrosswords: JSON.parse(localStorage.getItem('ai10_solved_cw_v3') || '[]'),
+      completedLevels: JSON.parse(localStorage.getItem('ai10_levels_v3') || '[]'),
+      solvedDeepfakePairs: JSON.parse(localStorage.getItem('ai10_df_v3') || '[]'),
+      selectedCharId: localStorage.getItem('ai10_char_v3') || 'gigi',
+      currentCwIndex: 0,
+      cwFilterDiff: 'all',
+      cwSearch: '',
+      activeDirection: 'across',
+      focusedCell: null
+    };
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('ai10_solved_cw_v3', JSON.stringify(state.solvedCrosswords));
+        localStorage.setItem('ai10_levels_v3', JSON.stringify(state.completedLevels));
+        localStorage.setItem('ai10_df_v3', JSON.stringify(state.solvedDeepfakePairs));
+        localStorage.setItem('ai10_char_v3', state.selectedCharId);
+      } catch (e) {}
+      updateDashboardStats();
+    }
+
+    function updateDashboardStats() {
+      const cwCount = state.solvedCrosswords.length;
+      const lvlCount = state.completedLevels.length;
+      const dfCount = state.solvedDeepfakePairs.length;
+      const totalScore = cwCount * 25 + lvlCount * 150 + dfCount * 40;
+      const pct = Math.min(100, Math.round(((cwCount + lvlCount * 3 + dfCount * 2) / 69) * 100));
+
+      document.getElementById('homeScoreDisplay').textContent = `${totalScore} ქულა`;
+      document.getElementById('homeProgressBar').style.width = `${pct}%`;
+      document.getElementById('homeProgressText').textContent = `კროსვორდი: ${cwCount}/40 • თამაში: ${lvlCount}/3 • დიფფეიკი: ${dfCount}/10`;
+      document.getElementById('cwSolvedBadge').textContent = `${cwCount}/40`;
+      document.getElementById('dfScoreBadge').textContent = `ამოცნობილია: ${dfCount} / 10`;
+    }
+
+    /* =========================================================================
+       3. NAVIGATION, DIRECT OPEN & DOWNLOAD HTML
+       ========================================================================= */
+    function switchTab(tabId) {
+      playTone(480, 'sine', 0.07);
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.section-view').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `tab-${tabId}`);
+      });
+      if (tabId === 'game') drawGame();
+    }
+
+    document.getElementById('mainNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-btn');
+      if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
+    });
+
+    function toggleFloatingDrawer(forceState) {
+      const drawer = document.getElementById('floatingChatDrawer');
+      const next = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+      drawer.classList.toggle('open', next);
+      if (next) document.getElementById('floatingChatInput').focus();
+    }
+
+    document.getElementById('floatingBotBtn').addEventListener('click', () => {
+      toggleFloatingDrawer();
+      playTone(540, 'sine', 0.07);
+    });
+    document.getElementById('btnCloseFloatBot').addEventListener('click', () => toggleFloatingDrawer(false));
+    document.getElementById('btnExpandBot').addEventListener('click', () => {
+      toggleFloatingDrawer(false);
+      switchTab('chatbot');
+    });
+
+    document.getElementById('btnToggleSound').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 ხმა' : '🔇 უხმო';
+      showToast(soundEnabled ? 'ხმა ჩართულია' : 'ხმა გამორთულია', '#06b6d4');
+    });
+
+    document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'AI_Wigniereba_10_Klasi.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      playSuccessSound();
+      showToast('✅ HTML ფაილი ჩამოიტვირთა!');
+    });
+
+    document.getElementById('btnOpenDirect').addEventListener('click', () => {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      playTone(620, 'triangle', 0.12);
+      showToast('🔗 ვებგვერდი გაიხსნა ახალ ბმულზე!', '#f59e0b');
+    });
+
+    /* =========================================================================
+       4. 40 CROSSWORDS DATA & GRID GENERATOR
+       ========================================================================= */
+    const CROSSWORD_TOPICS = [
+      { id: 1, diff: 'მარტივი', title: 'ხელოვნური ინტელექტის ისტორია', desc: 'AI-ის დაბადება, პიონერები და პირველი ნაბიჯები.', words: [
+        { word: 'ტურინგი', clue: 'ბრიტანელი მეცნიერი, რომელმაც შექმნა მანქანური ინტელექტის ტესტი' },
+        { word: 'რობოტი', clue: 'პროგრამირებადი მექანიკური მოწყობილობა' },
+        { word: 'ალგორითმი', clue: 'ნაბიჯ-ნაბიჯ ინსტრუქცია ამოცანის ამოსახსნელად' },
+        { word: 'ლოგიკა', clue: 'მსჯელობის წესების მეცნიერება' },
+        { word: 'პროგრამა', clue: 'კომპიუტერისთვის დაწერილი ბრძანებების ერთობლიობა' }
+      ]},
+      { id: 2, diff: 'მარტივი', title: 'ალგორითმები და პროგრამირება', desc: 'როგორ მუშაობს კომპიუტერი ბრძანებებით.', words: [
+        { word: 'ციკლი', clue: 'მოქმედების მრავალჯერადი გამეორება' },
+        { word: 'პირობა', clue: 'ლოგიკური შემოწმება: „თუ — მაშინ“' },
+        { word: 'ცვლადი', clue: 'მეხსიერების უჯრა მონაცემის შესანახად' },
+        { word: 'კოდი', clue: 'პროგრამირების ენაზე დაწერილი ტექსტი' },
+        { word: 'მონაცემი', clue: 'ინფორმაცია, რომელსაც ამუშავებს ალგორითმი' }
+      ]},
+      { id: 3, diff: 'მარტივი', title: 'მონაცემები და ინფორმაცია', desc: 'AI-ის მთავარი საწვავი — ციფრული მონაცემები.', words: [
+        { word: 'ცხრილი', clue: 'სტრიქონებად და სვეტებად ორგანიზებული მონაცემები' },
+        { word: 'ფაილი', clue: 'კომპიუტერში შენახული ინფორმაციის ერთეული' },
+        { word: 'ციფრული', clue: 'ორობით კოდში წარმოდგენილი ფორმატი' },
+        { word: 'ბაიტი', clue: 'ინფორმაციის ერთეული (8 ბიტი)' },
+        { word: 'არქივი', clue: 'შენახული მონაცემების საცავი' }
+      ]},
+      { id: 4, diff: 'მარტივი', title: 'ჭკვიანი მოწყობილობები ყოველდღიურობაში', desc: 'სად გვხვდება AI ყოველდღე.', words: [
+        { word: 'სმარტფონი', clue: 'ჭკვიანი მობილური ტელეფონი AI ფუნქციებით' },
+        { word: 'კამერა', clue: 'მოწყობილობა, რომელიც ამოიცნობს სახეებს' },
+        { word: 'სენსორი', clue: 'გარემოდან სიგნალის მიმღები გადამწოდი' },
+        { word: 'ნავიგატორი', clue: 'სისტემა, რომელიც გვირჩევს მარშრუტს' },
+        { word: 'თარჯიმანი', clue: 'ტექსტის მთარგმნელი პროგრამა' }
+      ]},
+      { id: 5, diff: 'მარტივი', title: 'ხმოვანი ასისტენტები', desc: 'როგორ ესმის კომპიუტერს ადამიანის ხმა.', words: [
+        { word: 'მიკროფონი', clue: 'ხმის ჩამწერი მოწყობილობა' },
+        { word: 'ბრძანება', clue: 'წარმოთქმული მოთხოვნა' },
+        { word: 'დიალოგი', clue: 'ორმხრივი საუბარი ადამიანსა და ბოტს შორის' },
+        { word: 'სინთეზი', clue: 'ტექსტის ხმად გარდაქმნა' },
+        { word: 'აკუსტიკა', clue: 'ბგერის თვისებების დარგი' }
+      ]},
+      { id: 6, diff: 'მარტივი', title: 'ჩატბოტები და ასისტენტები', desc: 'ტექსტური მოსაუბრე პროგრამები.', words: [
+        { word: 'ჩატბოტი', clue: 'ტექსტით მოსაუბრე პროგრამა' },
+        { word: 'პასუხი', clue: 'ბოტის მიერ გენერირებული ტექსტი' },
+        { word: 'კითხვა', clue: 'მომხმარებლის მოთხოვნა' },
+        { word: 'მენიუ', clue: 'არჩევანის ღილაკების სია' },
+        { word: 'ტექსტი', clue: 'წერილობითი ინფორმაცია' }
+      ]},
+      { id: 7, diff: 'მარტივი', title: 'AI განათლებასა და სწავლაში', desc: 'როგორ გვეხმარება AI მეცადინეობაში.', words: [
+        { word: 'მენტორი', clue: 'ციფრული დამხმარე სწავლაში' },
+        { word: 'ტესტი', clue: 'ცოდნის შესამოწმებელი დავალება' },
+        { word: 'კონსპექტი', clue: 'ტექსტის მოკლე შეჯამება' },
+        { word: 'ამოცანა', clue: 'სასწავლო პრობლემა' },
+        { word: 'ცოდნა', clue: 'სწავლის შედეგად მიღებული უნარი' }
+      ]},
+      { id: 8, diff: 'მარტივი', title: 'რეკომენდაციის სისტემები', desc: 'კონტენტის შერჩევა ინტერესების მიხედვით.', words: [
+        { word: 'არჩევანი', clue: 'მომხმარებლის მიერ მოწონებული კონტენტი' },
+        { word: 'ფილტრი', clue: 'ალგორითმი, რომელიც ახარისხებს კონტენტს' },
+        { word: 'პროფილი', clue: 'ინტერესების ციფრული ანარეკლი' },
+        { word: 'რეიტინგი', clue: 'კონტენტის შეფასება ქულებით' },
+        { word: 'ინტერესი', clue: 'თემა, რომელიც იზიდავს მომხმარებელს' }
+      ]},
+      { id: 9, diff: 'მარტივი', title: 'რობოტიკის საფუძვლები', desc: 'ფიზიკური AI და ჭკვიანი მანქანები.', words: [
+        { word: 'დრონი', clue: 'უპილოტო საფრენი აპარატი' },
+        { word: 'ძრავა', clue: 'მოძრაობაში მომყვანი მექანიზმი' },
+        { word: 'მანიპულატორი', clue: 'რობოტის მექანიკური „ხელი“' },
+        { word: 'ბატარეა', clue: 'ენერგიის წყარო' },
+        { word: 'მართვა', clue: 'მოძრაობის კონტროლი პროგრამით' }
+      ]},
+      { id: 10, diff: 'მარტივი', title: 'ციფრული უსაფრთხოების ანბანი', desc: 'უსაფრთხოება ონლაინ სივრცეში.', words: [
+        { word: 'პაროლი', clue: 'საიდუმლო კომბინაცია ანგარიშისთვის' },
+        { word: 'ვირუსი', clue: 'მავნე პროგრამა' },
+        { word: 'ფიშინგი', clue: 'თაღლითური შეტყობინება' },
+        { word: 'დაცვა', clue: 'უსაფრთხოების ზომები' },
+        { word: 'სარეზერვო', clue: 'მონაცემების ასლი' }
+      ]},
+      { id: 11, diff: 'მარტივი', title: 'AI ხელოვნებასა და დიზაინში', desc: 'ილუსტრაციებისა და სტილის გენერაცია.', words: [
+        { word: 'პიქსელი', clue: 'გამოსახულების უმცირესი წერტილი' },
+        { word: 'პალიტრა', clue: 'ფერების ერთობლიობა' },
+        { word: 'ესკიზი', clue: 'წინასწარი მონახაზი' },
+        { word: 'სტილი', clue: 'მხატვრული მიმდინარეობა' },
+        { word: 'გალერეა', clue: 'ნამუშევრების გამოფენა' }
+      ]},
+      { id: 12, diff: 'მარტივი', title: 'AI მუსიკასა და კინოში', desc: 'მელოდიები, რიტმი და ვიზუალური ეფექტები.', words: [
+        { word: 'მელოდია', clue: 'მუსიკალური თემა' },
+        { word: 'რიტმი', clue: 'ბგერების მონაცვლეობა' },
+        { word: 'მონტაჟი', clue: 'კადრების გაერთიანება' },
+        { word: 'ეფექტი', clue: 'ვიზუალური ხრიკი კადრში' },
+        { word: 'სტუდია', clue: 'აუდიო-ვიდეო შექმნის სივრცე' }
+      ]},
+      { id: 13, diff: 'მარტივი', title: 'ჭკვიანი სახლი და IoT', desc: 'ნივთების ინტერნეტი.', words: [
+        { word: 'ინტერნეტი', clue: 'გლობალური ქსელი' },
+        { word: 'თერმოსტატი', clue: 'ტემპერატურის მარეგულირებელი' },
+        { word: 'განათება', clue: 'ავტომატური ნათურები' },
+        { word: 'ქსელი', clue: 'დაკავშირებული მოწყობილობები' },
+        { word: 'კომფორტი', clue: 'ჭკვიანი სახლის სარგებელი' }
+      ]},
+      { id: 14, diff: 'მარტივი', title: 'ციფრული მოქალაქეობა', desc: 'პასუხისმგებლიანი ონლაინ ქცევა.', words: [
+        { word: 'ეთიკა', clue: 'მორალური წესების ერთობლიობა' },
+        { word: 'პატივისცემა', clue: 'სხვისი უფლებების დაცვა' },
+        { word: 'წყარო', clue: 'ინფორმაციის პირველადი ადგილი' },
+        { word: 'წესი', clue: 'ქცევის ნორმა' },
+        { word: 'ავტორი', clue: 'ნაშრომის შემქმნელი' }
+      ]},
+      { id: 15, diff: 'საშუალო', title: 'მანქანური სწავლება (ML)', desc: 'სწავლა მონაცემებიდან.', words: [
+        { word: 'მოდელი', clue: 'გაწვრთნილი სისტემა' },
+        { word: 'წვრთნა', clue: 'მოდელის სწავლების პროცესი' },
+        { word: 'შაბლონი', clue: 'განმეორებადი კანონზომიერება' },
+        { word: 'პროგნოზი', clue: 'ვარაუდი მონაცემებზე დაყრდნობით' },
+        { word: 'სიზუსტე', clue: 'სწორი პასუხების წილი' }
+      ]},
+      { id: 16, diff: 'საშუალო', title: 'ზედამხედველობითი სწავლება', desc: 'ეტიკეტირებული მონაცემებით სწავლება.', words: [
+        { word: 'ეტიკეტი', clue: 'სწორი პასუხის ნიშანი მონაცემზე' },
+        { word: 'მასწავლებელი', clue: 'სწორი პასუხების მიმწოდებელი' },
+        { word: 'კლასიფიკაცია', clue: 'კატეგორიებად დაყოფა' },
+        { word: 'რეგრესია', clue: 'რიცხვითი მნიშვნელობის პროგნოზი' },
+        { word: 'ნიმუში', clue: 'სასწავლო მაგალითი' }
+      ]},
+      { id: 17, diff: 'საშუალო', title: 'უზედამხედველო სწავლება', desc: 'ფარული სტრუქტურების პოვნა.', words: [
+        { word: 'კლასტერი', clue: 'მსგავსი ობიექტების ჯგუფი' },
+        { word: 'დაჯგუფება', clue: 'მონაცემთა გაერთიანება' },
+        { word: 'ანომალია', clue: 'უჩვეულო გადახრა ნორმიდან' },
+        { word: 'სტრუქტურა', clue: 'შიდა ორგანიზაცია' },
+        { word: 'აღმოჩენა', clue: 'ახალი კანონზომიერების პოვნა' }
+      ]},
+      { id: 18, diff: 'საშუალო', title: 'განმამტკიცებელი სწავლება', desc: 'ჯილდოსა და სასჯელის მეთოდი.', words: [
+        { word: 'აგენტი', clue: 'მოქმედი AI სუბიექტი' },
+        { word: 'ჯილდო', clue: 'დადებითი ქულა სწორი ნაბიჯისთვის' },
+        { word: 'გარემო', clue: 'სივრცე, სადაც მოქმედებს აგენტი' },
+        { word: 'სტრატეგია', clue: 'მოქმედების გეგმა' },
+        { word: 'ნაბიჯი', clue: 'ცალკეული ქმედება' }
+      ]},
+      { id: 19, diff: 'საშუალო', title: 'კომპიუტერული ხედვა', desc: 'სურათებისა და ვიდეოს ანალიზი.', words: [
+        { word: 'კონტური', clue: 'ობიექტის საზღვარი' },
+        { word: 'ამოცნობა', clue: 'ობიექტის იდენტიფიცირება' },
+        { word: 'კადრი', clue: 'ვიდეოს ერთი სურათი' },
+        { word: 'ფოკუსი', clue: 'სიმკვეთრის წერტილი' },
+        { word: 'ობიექტი', clue: 'სურათზე აღმოჩენილი საგანი' }
+      ]},
+      { id: 20, diff: 'საშუალო', title: 'ბუნებრივი ენის დამუშავება', desc: 'ადამიანის ენის გაგება.', words: [
+        { word: 'სინტაქსი', clue: 'სიტყვების შეკავშირების წესები' },
+        { word: 'სემანტიკა', clue: 'აზრობრივი მნიშვნელობა' },
+        { word: 'კონტექსტი', clue: 'გარემოცვა, რომელიც აზუსტებს აზრს' },
+        { word: 'ლექსიკონი', clue: 'ნაცნობი სიტყვების მარაგი' },
+        { word: 'ფრაზა', clue: 'სიტყვების აზრობრივი ჯგუფი' }
+      ]},
+      { id: 21, diff: 'საშუალო', title: 'პრომპტ-ინჟინერია', desc: 'ზუსტი ინსტრუქციების შედგენა.', words: [
+        { word: 'პრომპტი', clue: 'ინსტრუქცია AI-სთვის' },
+        { word: 'როლი', clue: 'პერსონა, რომელსაც იღებს AI' },
+        { word: 'ფორმატი', clue: 'პასუხის სასურველი სახე' },
+        { word: 'მაგალითი', clue: 'ნიმუში პრომპტში' },
+        { word: 'სიცხადე', clue: 'მკაფიო მოთხოვნა' }
+      ]},
+      { id: 22, diff: 'საშუალო', title: 'გენერაციული AI', desc: 'ახალი კონტენტის შექმნა.', words: [
+        { word: 'გენერაცია', clue: 'ახალი კონტენტის შექმნა' },
+        { word: 'კრეატივი', clue: 'შემოქმედებითი მიდგომა' },
+        { word: 'დიფუზია', clue: 'სურათის შექმნის მეთოდი ხმაურიდან' },
+        { word: 'ვარიაცია', clue: 'იდეის განსხვავებული ვერსია' },
+        { word: 'მოდელირება', clue: 'სცენარის აგება' }
+      ]},
+      { id: 23, diff: 'საშუალო', title: 'დიდი მონაცემები (Big Data)', desc: 'დიდი მოცულობის ინფორმაციის დამუშავება.', words: [
+        { word: 'მოცულობა', clue: 'მონაცემთა რაოდენობა' },
+        { word: 'სიჩქარე', clue: 'დამუშავების ტემპი' },
+        { word: 'სერვერი', clue: 'მძლავრი კომპიუტერი' },
+        { word: 'ღრუბელი', clue: 'ონლაინ საცავი და გამოთვლები' },
+        { word: 'ანალიტიკა', clue: 'დასკვნების გამოტანა მონაცემებიდან' }
+      ]},
+      { id: 24, diff: 'საშუალო', title: 'AI მედიცინაში', desc: 'დიაგნოსტიკა და პრევენცია.', words: [
+        { word: 'დიაგნოზი', clue: 'დაავადების დადგენა' },
+        { word: 'რენტგენი', clue: 'სამედიცინო გამოსახულება' },
+        { word: 'გენეტიკა', clue: 'დნმ-ის შესწავლა' },
+        { word: 'პაციენტი', clue: 'მკურნალობის მიმღები პირი' },
+        { word: 'პრევენცია', clue: 'თავიდან აცილება' }
+      ]},
+      { id: 25, diff: 'საშუალო', title: 'AI ეკოლოგიასა და აგროში', desc: 'გარემოს დაცვა და მოსავალი.', words: [
+        { word: 'კლიმატი', clue: 'ამინდის მრავალწლიანი რეჟიმი' },
+        { word: 'მოსავალი', clue: 'სასოფლო-სამეურნეო პროდუქტი' },
+        { word: 'ნიადაგი', clue: 'მიწის საფარი' },
+        { word: 'ეკოლოგია', clue: 'გარემოს შემსწავლელი მეცნიერება' },
+        { word: 'რესურსი', clue: 'წყალი ან ენერგია' }
+      ]},
+      { id: 26, diff: 'საშუალო', title: 'ავტონომიური ტრანსპორტი', desc: 'თვითმართვადი სისტემები.', words: [
+        { word: 'ლიდარი', clue: 'ლაზერული მანძილმზომი' },
+        { word: 'მარშრუტი', clue: 'გადაადგილების გზა' },
+        { word: 'მუხრუჭი', clue: 'გაჩერების მექანიზმი' },
+        { word: 'სიგნალი', clue: 'საგზაო ნიშნის ინფორმაცია' },
+        { word: 'ავტონომია', clue: 'დამოუკიდებელი მართვა' }
+      ]},
+      { id: 27, diff: 'საშუალო', title: 'სენტიმენტ-ანალიზი', desc: 'ემოციების ამოცნობა ტექსტში.', words: [
+        { word: 'ემოცია', clue: 'გრძნობა ტექსტში' },
+        { word: 'პოზიტივი', clue: 'დადებითი შეფასება' },
+        { word: 'ნეგატივი', clue: 'უარყოფითი განწყობა' },
+        { word: 'კომენტარი', clue: 'მომხმარებლის ჩანაწერი' },
+        { word: 'ტონი', clue: 'ემოციური შეფერილობა' }
+      ]},
+      { id: 28, diff: 'რთული', title: 'ხელოვნური ნეირონული ქსელები', desc: 'ნეირონები, შრეები და წონები.', words: [
+        { word: 'ნეირონი', clue: 'ქსელის გამოთვლითი კვანძი' },
+        { word: 'სინაფსი', clue: 'კავშირი ნეირონებს შორის' },
+        { word: 'შრეები', clue: 'შემავალი, ფარული და გამომავალი დონეები' },
+        { word: 'წონები', clue: 'კავშირის სიძლიერის პარამეტრები' },
+        { word: 'აქტივაცია', clue: 'სიგნალის გადაცემის ფუნქცია' }
+      ]},
+      { id: 29, diff: 'რთული', title: 'ღრმა სწავლება (Deep Learning)', desc: 'მრავალშრიანი ქსელები.', words: [
+        { word: 'სიღრმე', clue: 'ფარული შრეების სიმრავლე' },
+        { word: 'გრადიენტი', clue: 'შეცდომის შემცირების მიმართულება' },
+        { word: 'ეპოქა', clue: 'მონაცემთა სრული გავლა' },
+        { word: 'აბსტრაქცია', clue: 'რთული ცნების აგება' },
+        { word: 'პარამეტრი', clue: 'ნასწავლი რიცხვითი მნიშვნელობა' }
+      ]},
+      { id: 30, diff: 'რთული', title: 'ტრანსფორმერები', desc: 'ყურადღების მექანიზმი.', words: [
+        { word: 'ყურადღება', clue: 'Attention მექანიზმი კონტექსტისთვის' },
+        { word: 'ენკოდერი', clue: 'შემავალი ტექსტის დამამუშავებელი' },
+        { word: 'დეკოდერი', clue: 'პასუხის გენერატორი' },
+        { word: 'პარალელური', clue: 'ერთდროული დამუშავება' },
+        { word: 'მექანიზმი', clue: 'სისტემის ფუნქციური ნაწილი' }
+      ]},
+      { id: 31, diff: 'რთული', title: 'ტოკენიზაცია და ვექტორები', desc: 'სიტყვებიდან რიცხვებამდე.', words: [
+        { word: 'ტოკენი', clue: 'ტექსტის ერთეული მოდელში' },
+        { word: 'ვექტორი', clue: 'რიცხვების სია მნიშვნელობისთვის' },
+        { word: 'კოორდინატი', clue: 'მდებარეობა სივრცეში' },
+        { word: 'სიახლოვე', clue: 'მსგავსი აზრის სიახლოვე' },
+        { word: 'ინდექსი', clue: 'ტოკენის ნომერი' }
+      ]},
+      { id: 32, diff: 'რთული', title: 'AI ჰალუცინაციები', desc: 'მცდარი ფაქტების გადამოწმება.', words: [
+        { word: 'ჰალუცინაცია', clue: 'მოგონილი მცდარი პასუხი' },
+        { word: 'ვერიფიკაცია', clue: 'ფაქტების გადამოწმება' },
+        { word: 'ალბათობა', clue: 'შემდეგი სიტყვის შანსი' },
+        { word: 'კრიტიკული', clue: 'გადამმოწმებელი აზროვნება' },
+        { word: 'ფაქტი', clue: 'დადასტურებული სინამდვილე' }
+      ]},
+      { id: 33, diff: 'რთული', title: 'ალგორითმული მიკერძოება', desc: 'AI Bias და სამართლიანობა.', words: [
+        { word: 'მიკერძოება', clue: 'ცალმხრივობა მოდელში' },
+        { word: 'ბალანსი', clue: 'თანაბარი წარმოდგენა' },
+        { word: 'აუდიტი', clue: 'სისტემის შემოწმება' },
+        { word: 'სტერეოტიპი', clue: 'მცდარი განზოგადება' },
+        { word: 'ობიექტური', clue: 'მიუკერძოებელი შეფასება' }
+      ]},
+      { id: 34, diff: 'რთული', title: 'Deepfake და დეზინფორმაცია', desc: 'ყალბი მედიის ამოცნობა.', words: [
+        { word: 'დიპფეიკი', clue: 'AI-ით შექმნილი ყალბი ვიდეო ან ხმა' },
+        { word: 'მანიპულაცია', clue: 'ფარული ზემოქმედება' },
+        { word: 'არტეფაქტი', clue: 'ყალბი სურათის ხარვეზი' },
+        { word: 'ავთენტური', clue: 'ნამდვილი ორიგინალი' },
+        { word: 'მეტამონაცემი', clue: 'ფაილის ფარული მონაცემი' }
+      ]},
+      { id: 35, diff: 'რთული', title: 'კონფიდენციალურობა', desc: 'პირადი მონაცემების დაცვა.', words: [
+        { word: 'ანონიმიზაცია', clue: 'პირადი ნიშნების წაშლა' },
+        { word: 'დაშიფვრა', clue: 'ინფორმაციის კოდირება' },
+        { word: 'თანხმობა', clue: 'მომხმარებლის ნებართვა' },
+        { word: 'პერსონალური', clue: 'პირადი ინფორმაცია' },
+        { word: 'რეგულაცია', clue: 'მარეგულირებელი წესი' }
+      ]},
+      { id: 36, diff: 'რთული', title: 'საავტორო უფლებები', desc: 'ინტელექტუალური საკუთრება.', words: [
+        { word: 'პლაგიატი', clue: 'სხვისი ნაშრომის მითვისება' },
+        { word: 'ლიცენზია', clue: 'გამოყენების ნებართვა' },
+        { word: 'ორიგინალი', clue: 'პირველწყარო ნაწარმოები' },
+        { word: 'პატენტი', clue: 'გამოგონების დაცვა' },
+        { word: 'საკუთრება', clue: 'ფლობის უფლება' }
+      ]},
+      { id: 37, diff: 'რთული', title: 'კიბერუსაფრთხოება და AI', desc: 'შეტევების აღმოჩენა და დაცვა.', words: [
+        { word: 'ფაიერვოლი', clue: 'ქსელური დამცავი ფარი' },
+        { word: 'შეტევა', clue: 'უნებართვო შეღწევის მცდელობა' },
+        { word: 'მონიტორინგი', clue: 'უწყვეტი კონტროლი' },
+        { word: 'სისუსტე', clue: 'პროგრამული ხარვეზი' },
+        { word: 'იდენტიფიკაცია', clue: 'ვინაობის დადასტურება' }
+      ]},
+      { id: 38, diff: 'რთული', title: 'კვანტური გამოთვლები', desc: 'კუბიტები და სუპერპოზიცია.', words: [
+        { word: 'კუბიტი', clue: 'კვანტური ინფორმაციის ერთეული' },
+        { word: 'სუპერპოზიცია', clue: '0 და 1 მდგომარეობის ერთდროულობა' },
+        { word: 'პროცესორი', clue: 'გამოთვლითი ბირთვი' },
+        { word: 'ოპტიმიზაცია', clue: 'საუკეთესო ვარიანტის პოვნა' },
+        { word: 'ენერგია', clue: 'გამოთვლითი რესურსი' }
+      ]},
+      { id: 39, diff: 'რთული', title: 'ავტომატიზაცია და პროფესიები', desc: 'მომავლის უნარები.', words: [
+        { word: 'ავტომატიზაცია', clue: 'პროცესების ავტომატური შესრულება' },
+        { word: 'ადაპტაცია', clue: 'ცვლილებებთან შეგუება' },
+        { word: 'ინოვაცია', clue: 'ახალი მიდგომის დანერგვა' },
+        { word: 'კოლაბორაცია', clue: 'ერთობლივი მუშაობა' },
+        { word: 'კომპეტენცია', clue: 'ცოდნა და უნარი' }
+      ]},
+      { id: 40, diff: 'რთული', title: 'შემაჯამებელი მეგა-კროსვორდი', desc: 'მე-10 კლასის მთავარი ცნებები.', words: [
+        { word: 'ინტელექტი', clue: 'აზროვნებისა და სწავლის უნარი' },
+        { word: 'გამჭვირვალობა', clue: 'გადაწყვეტილების გასაგებობა' },
+        { word: 'ტრანსფორმერი', clue: 'თანამედროვე LLM არქიტექტურა' },
+        { word: 'მონაცემი', clue: 'სასწავლო ინფორმაცია' },
+        { word: 'მომავალი', clue: 'ტექნოლოგიური ეპოქა' }
+      ]}
+    ];
+
+    function buildCrosswordLayout(wordsList) {
+      const SIZE = 17;
+      const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+      const placed = [];
+      const sorted = [...wordsList].sort((a, b) => b.word.length - a.word.length);
+
+      const first = sorted[0];
+      const startCol = Math.max(1, Math.floor((SIZE - first.word.length) / 2));
+      const startRow = Math.floor(SIZE / 2);
+      for (let i = 0; i < first.word.length; i++) {
+        grid[startRow][startCol + i] = first.word[i];
+      }
+      placed.push({ ...first, row: startRow, col: startCol, dir: 'across' });
+
+      function canPlace(word, row, col, dir) {
+        if (dir === 'across') {
+          if (col < 0 || col + word.length > SIZE || row < 0 || row >= SIZE) return false;
+          if (col > 0 && grid[row][col - 1] !== null) return false;
+          if (col + word.length < SIZE && grid[row][col + word.length] !== null) return false;
+          let intersections = 0;
+          for (let i = 0; i < word.length; i++) {
+            const ch = grid[row][col + i];
+            if (ch !== null) {
+              if (ch !== word[i]) return false;
+              intersections++;
+            } else {
+              if (row > 0 && grid[row - 1][col + i] !== null) return false;
+              if (row < SIZE - 1 && grid[row + 1][col + i] !== null) return false;
+            }
+          }
+          return intersections > 0;
+        } else {
+          if (row < 0 || row + word.length > SIZE || col < 0 || col >= SIZE) return false;
+          if (row > 0 && grid[row - 1][col] !== null) return false;
+          if (row + word.length < SIZE && grid[row + word.length][col] !== null) return false;
+          let intersections = 0;
+          for (let i = 0; i < word.length; i++) {
+            const ch = grid[row + i][col];
+            if (ch !== null) {
+              if (ch !== word[i]) return false;
+              intersections++;
+            } else {
+              if (col > 0 && grid[row + i][col - 1] !== null) return false;
+              if (col < SIZE - 1 && grid[row + i][col + 1] !== null) return false;
+            }
+          }
+          return intersections > 0;
+        }
+      }
+
+      for (let wIdx = 1; wIdx < sorted.length; wIdx++) {
+        const item = sorted[wIdx];
+        let foundSpot = null;
+        for (let r = 0; r < SIZE && !foundSpot; r++) {
+          for (let c = 0; c < SIZE && !foundSpot; c++) {
+            if (grid[r][c] === null) continue;
+            for (let k = 0; k < item.word.length; k++) {
+              if (item.word[k] === grid[r][c]) {
+                if (canPlace(item.word, r - k, c, 'down')) {
+                  foundSpot = { row: r - k, col: c, dir: 'down' };
+                  break;
+                }
+                if (canPlace(item.word, r, c - k, 'across')) {
+                  foundSpot = { row: r, col: c - k, dir: 'across' };
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        if (!foundSpot) {
+          for (let r = 1; r < SIZE - 1 && !foundSpot; r += 2) {
+            for (let c = 1; c <= SIZE - item.word.length - 1; c++) {
+              let empty = true;
+              for (let k = -1; k <= item.word.length; k++) {
+                if (grid[r][c + k] !== null || grid[r - 1][c + k] !== null || grid[r + 1][c + k] !== null) {
+                  empty = false;
+                  break;
+                }
+              }
+              if (empty) {
+                foundSpot = { row: r, col: c, dir: 'across' };
+                break;
+              }
+            }
+          }
+        }
+
+        if (foundSpot) {
+          for (let i = 0; i < item.word.length; i++) {
+            const rr = foundSpot.dir === 'down' ? foundSpot.row + i : foundSpot.row;
+            const cc = foundSpot.dir === 'across' ? foundSpot.col + i : foundSpot.col;
+            grid[rr][cc] = item.word[i];
+          }
+          placed.push({ ...item, ...foundSpot });
+        }
+      }
+
+      let minR = SIZE, maxR = 0, minC = SIZE, maxC = 0;
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (grid[r][c] !== null) {
+            minR = Math.min(minR, r); maxR = Math.max(maxR, r);
+            minC = Math.min(minC, c); maxC = Math.max(maxC, c);
+          }
+        }
+      }
+
+      const rows = maxR - minR + 1;
+      const cols = maxC - minC + 1;
+      const trimmedGrid = Array.from({ length: rows }, (_, r) =>
+        Array.from({ length: cols }, (_, c) => grid[minR + r][minC + c])
+      );
+
+      placed.forEach(p => { p.row -= minR; p.col -= minC; });
+
+      let numCounter = 1;
+      const numMap = {};
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const startsHere = placed.filter(p => p.row === r && p.col === c);
+          if (startsHere.length > 0) {
+            numMap[`${r},${c}`] = numCounter;
+            startsHere.forEach(p => p.number = numCounter);
+            numCounter++;
+          }
+        }
+      }
+
+      return { rows, cols, grid: trimmedGrid, placed, numMap };
+    }
+
+    const BUILT_CROSSWORDS = CROSSWORD_TOPICS.map(t => ({ ...t, layout: buildCrosswordLayout(t.words) }));
+    let activeCwLayout = null;
+    let userGridInputs = {};
+
+    function renderCrosswordList() {
+      const listEl = document.getElementById('cwTopicList');
+      listEl.innerHTML = '';
+      const filtered = BUILT_CROSSWORDS.filter(cw => {
+        const matchDiff = state.cwFilterDiff === 'all' || cw.diff === state.cwFilterDiff;
+        const q = state.cwSearch.trim().toLowerCase();
+        const matchSearch = !q || cw.title.toLowerCase().includes(q) || cw.desc.toLowerCase().includes(q) || `${cw.id}`.includes(q);
+        return matchDiff && matchSearch;
+      });
+
+      filtered.forEach(cw => {
+        const isSolved = state.solvedCrosswords.includes(cw.id);
+        const div = document.createElement('div');
+        div.className = `cw-item ${cw.id === BUILT_CROSSWORDS[state.currentCwIndex].id ? 'active' : ''} ${isSolved ? 'solved' : ''}`;
+        const diffColor = cw.diff === 'მარტივი' ? '#34d399' : cw.diff === 'საშუალო' ? '#fbbf24' : '#f87171';
+        div.innerHTML = `
+          <div>
+            <div style="font-size:0.84rem; font-weight:700;">#${cw.id}. ${cw.title}</div>
+            <div style="font-size:0.72rem; color:${diffColor};">${cw.diff} • ${cw.words.length} სიტყვა</div>
+          </div>
+          <div>${isSolved ? '✅' : '🧩'}</div>
+        `;
+        div.addEventListener('click', () => {
+          const idx = BUILT_CROSSWORDS.findIndex(item => item.id === cw.id);
+          loadCrossword(idx);
+        });
+        listEl.appendChild(div);
+      });
+    }
+
+    function loadCrossword(index) {
+      state.currentCwIndex = index;
+      const cw = BUILT_CROSSWORDS[index];
+      activeCwLayout = cw.layout;
+      userGridInputs = {};
+      state.focusedCell = null;
+
+      document.getElementById('cwActiveNumber').textContent = `#${cw.id} / 40`;
+      const diffEl = document.getElementById('cwActiveDiff');
+      diffEl.textContent = cw.diff;
+      diffEl.style.color = cw.diff === 'მარტივი' ? '#34d399' : cw.diff === 'საშუალო' ? '#fbbf24' : '#f87171';
+      document.getElementById('cwActiveTitle').textContent = cw.title;
+      document.getElementById('cwActiveDesc').textContent = cw.desc;
+      document.getElementById('cwStatusTag').textContent = state.solvedCrosswords.includes(cw.id) ? '✅ ამოხსნილია' : '⏳ მიმდინარე';
+
+      renderCrosswordList();
+      renderCrosswordGrid();
+      renderCrosswordClues();
+    }
+
+    function renderCrosswordGrid() {
+      const container = document.getElementById('cwGridContainer');
+      const { rows, cols, grid, numMap } = activeCwLayout;
+      container.style.gridTemplateColumns = `repeat(${cols}, 34px)`;
+      container.innerHTML = '';
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cellDiv = document.createElement('div');
+          cellDiv.className = 'cw-cell';
+          cellDiv.dataset.r = r;
+          cellDiv.dataset.c = c;
+
+          if (grid[r][c] !== null) {
+            cellDiv.classList.add('active-letter');
+            const num = numMap[`${r},${c}`];
+            if (num) {
+              const span = document.createElement('span');
+              span.className = 'cw-num';
+              span.textContent = num;
+              cellDiv.appendChild(span);
+            }
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.maxLength = 1;
+            inp.className = 'cw-input';
+            inp.dataset.r = r;
+            inp.dataset.c = c;
+            inp.value = userGridInputs[`${r},${c}`] || '';
+
+            inp.addEventListener('focus', () => selectCell(r, c, false));
+            inp.addEventListener('click', () => selectCell(r, c, true));
+            inp.addEventListener('input', (e) => {
+              const val = e.target.value.trim();
+              cellDiv.classList.remove('correct-cell', 'wrong-cell');
+              if (val) {
+                const ch = val[val.length - 1];
+                e.target.value = ch;
+                userGridInputs[`${r},${c}`] = ch;
+                playTone(540, 'sine', 0.05);
+                const nr = state.activeDirection === 'down' ? r + 1 : r;
+                const nc = state.activeDirection === 'across' ? c + 1 : c;
+                const next = document.querySelector(`.cw-input[data-r="${nr}"][data-c="${nc}"]`);
+                if (next) next.focus();
+              } else {
+                delete userGridInputs[`${r},${c}`];
+              }
+            });
+            inp.addEventListener('keydown', (e) => {
+              let nr = r, nc = c;
+              if (e.key === 'ArrowRight') nc++;
+              else if (e.key === 'ArrowLeft') nc--;
+              else if (e.key === 'ArrowDown') nr++;
+              else if (e.key === 'ArrowUp') nr--;
+              else if (e.key === 'Backspace' && !e.target.value) {
+                nr = state.activeDirection === 'down' ? r - 1 : r;
+                nc = state.activeDirection === 'across' ? c - 1 : c;
+              } else return;
+              const target = document.querySelector(`.cw-input[data-r="${nr}"][data-c="${nc}"]`);
+              if (target) { e.preventDefault(); target.focus(); }
+            });
+            cellDiv.appendChild(inp);
+          }
+          container.appendChild(cellDiv);
+        }
+      }
+    }
+
+    function getWordsAtCell(r, c) {
+      return activeCwLayout.placed.filter(p =>
+        p.dir === 'across'
+          ? (p.row === r && c >= p.col && c < p.col + p.word.length)
+          : (p.col === c && r >= p.row && r < p.row + p.word.length)
+      );
+    }
+
+    function selectCell(r, c, toggleDir) {
+      const wordsHere = getWordsAtCell(r, c);
+      if (toggleDir && state.focusedCell && state.focusedCell.r === r && state.focusedCell.c === c && wordsHere.length > 1) {
+        state.activeDirection = state.activeDirection === 'across' ? 'down' : 'across';
+      } else if (wordsHere.length === 1) {
+        state.activeDirection = wordsHere[0].dir;
+      } else if (wordsHere.length > 1 && !wordsHere.some(w => w.dir === state.activeDirection)) {
+        state.activeDirection = wordsHere[0].dir;
+      }
+      state.focusedCell = { r, c };
+      const activeWord = wordsHere.find(w => w.dir === state.activeDirection) || wordsHere[0];
+
+      document.querySelectorAll('.cw-cell').forEach(el => el.classList.remove('highlighted-word', 'focused-cell'));
+      document.querySelectorAll('.clue-item').forEach(el => el.classList.remove('active-clue'));
+
+      if (activeWord) {
+        for (let i = 0; i < activeWord.word.length; i++) {
+          const rr = activeWord.dir === 'down' ? activeWord.row + i : activeWord.row;
+          const cc = activeWord.dir === 'across' ? activeWord.col + i : activeWord.col;
+          const cell = document.querySelector(`.cw-cell[data-r="${rr}"][data-c="${cc}"]`);
+          if (cell) cell.classList.add('highlighted-word');
+        }
+        const clueEl = document.querySelector(`.clue-item[data-num="${activeWord.number}"][data-dir="${activeWord.dir}"]`);
+        if (clueEl) clueEl.classList.add('active-clue');
+        document.getElementById('cwActiveClueBanner').innerHTML = `
+          <b>${activeWord.number}. (${activeWord.dir === 'across' ? 'თარაზულად' : 'შვეულად'} • ${activeWord.word.length} ასო):</b> ${activeWord.clue}
+        `;
+      }
+      const focusEl = document.querySelector(`.cw-cell[data-r="${r}"][data-c="${c}"]`);
+      if (focusEl) focusEl.classList.add('focused-cell');
+    }
+
+    function renderCrosswordClues() {
+      const acrossBox = document.getElementById('cwCluesAcross');
+      const downBox = document.getElementById('cwCluesDown');
+      acrossBox.innerHTML = '';
+      downBox.innerHTML = '';
+      [...activeCwLayout.placed].sort((a, b) => a.number - b.number).forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'clue-item';
+        div.dataset.num = p.number;
+        div.dataset.dir = p.dir;
+        div.innerHTML = `<b>${p.number}.</b> ${p.clue} <span style="color:#64748b;">(${p.word.length})</span>`;
+        div.addEventListener('click', () => {
+          state.activeDirection = p.dir;
+          const inp = document.querySelector(`.cw-input[data-r="${p.row}"][data-c="${p.col}"]`);
+          if (inp) inp.focus();
+        });
+        if (p.dir === 'across') acrossBox.appendChild(div);
+        else downBox.appendChild(div);
+      });
+    }
+
+    document.getElementById('btnCwCheck').addEventListener('click', () => {
+      const { rows, cols, grid } = activeCwLayout;
+      let total = 0, correct = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (grid[r][c] !== null) {
+            total++;
+            const cellDiv = document.querySelector(`.cw-cell[data-r="${r}"][data-c="${c}"]`);
+            const val = (cellDiv.querySelector('input').value || '').trim();
+            cellDiv.classList.remove('correct-cell', 'wrong-cell');
+            if (val === grid[r][c]) { cellDiv.classList.add('correct-cell'); correct++; }
+            else if (val !== '') { cellDiv.classList.add('wrong-cell'); }
+          }
+        }
+      }
+      if (correct === total) {
+        const cw = BUILT_CROSSWORDS[state.currentCwIndex];
+        if (!state.solvedCrosswords.includes(cw.id)) {
+          state.solvedCrosswords.push(cw.id);
+          saveProgress();
+          renderCrosswordList();
+        }
+        document.getElementById('cwStatusTag').textContent = '✅ ამოხსნილია';
+        playSuccessSound();
+        showToast(`🎉 კროსვორდი #${cw.id} სრულად სწორია!`);
+      } else {
+        playErrorSound();
+        showToast(`სწორია ${correct} / ${total} ასო.`, '#f59e0b');
+      }
+    });
+
+    document.getElementById('btnCwHint').addEventListener('click', () => {
+      const { rows, cols, grid } = activeCwLayout;
+      let target = state.focusedCell;
+      if (!target || grid[target.r][target.c] === null || userGridInputs[`${target.r},${target.c}`] === grid[target.r][target.c]) {
+        target = null;
+        for (let r = 0; r < rows && !target; r++) {
+          for (let c = 0; c < cols && !target; c++) {
+            if (grid[r][c] !== null && userGridInputs[`${r},${c}`] !== grid[r][c]) target = { r, c };
+          }
+        }
+      }
+      if (target) {
+        const letter = grid[target.r][target.c];
+        userGridInputs[`${target.r},${target.c}`] = letter;
+        const cellDiv = document.querySelector(`.cw-cell[data-r="${target.r}"][data-c="${target.c}"]`);
+        cellDiv.querySelector('input').value = letter;
+        cellDiv.classList.remove('wrong-cell');
+        cellDiv.classList.add('correct-cell');
+        playTone(680, 'triangle', 0.12);
+        showToast(`💡 გაიხსნა ასო „${letter}“`, '#06b6d4');
+      }
+    });
+
+    document.getElementById('btnCwReveal').addEventListener('click', () => {
+      const { rows, cols, grid } = activeCwLayout;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (grid[r][c] !== null) {
+            userGridInputs[`${r},${c}`] = grid[r][c];
+            const cellDiv = document.querySelector(`.cw-cell[data-r="${r}"][data-c="${c}"]`);
+            cellDiv.querySelector('input').value = grid[r][c];
+            cellDiv.classList.remove('wrong-cell');
+            cellDiv.classList.add('correct-cell');
+          }
+        }
+      }
+      playTone(580, 'sine', 0.14);
+      showToast('👁 ნაჩვენებია კროსვორდის სრული ამოხსნა', '#6366f1');
+    });
+
+    document.getElementById('btnCwClear').addEventListener('click', () => {
+      userGridInputs = {};
+      document.querySelectorAll('.cw-cell').forEach(cell => {
+        cell.classList.remove('correct-cell', 'wrong-cell');
+        const inp = cell.querySelector('input');
+        if (inp) inp.value = '';
+      });
+      playTone(320, 'sine', 0.1);
+      showToast('↺ კროსვორდი გასუფთავდა', '#94a3b8');
+    });
+
+    document.getElementById('cwSearchInput').addEventListener('input', (e) => {
+      state.cwSearch = e.target.value;
+      renderCrosswordList();
+    });
+
+    document.getElementById('cwDiffFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-chip');
+      if (!btn) return;
+      document.querySelectorAll('#cwDiffFilters .filter-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.cwFilterDiff = btn.dataset.diff;
+      renderCrosswordList();
+    });
+
+    /* =========================================================================
+       5. 3-LEVEL PIXEL GAME (გიგი, თეა, სალი, ნინი, პაატა, ირაკლი, ლიზი)
+       ========================================================================= */
+    const CHARACTERS = [
+      { id: 'gigi', name: 'გიგი', role: 'ალგორითმების არქიტექტორი', hair: '#1e293b', shirt: '#3b82f6', skin: '#fcd34d', power: 'სწრაფად პოულობს ლოგიკურ შეცდომებს კოდში.' },
+      { id: 'tea', name: 'თეა', role: 'მონაცემთა მკვლევარი', hair: '#92400e', shirt: '#10b981', skin: '#fde68a', power: 'ამოიცნობს მიკერძოებულ მონაცემებს.' },
+      { id: 'sali', name: 'სალი', role: 'ნეიროქსელების დიზაინერი', hair: '#db2777', shirt: '#ec4899', skin: '#fde68a', power: 'აგებს მრავალშრიან ნეირონულ ქსელებს.' },
+      { id: 'nini', name: 'ნინი', role: 'Deepfake დეტექტივი', hair: '#f59e0b', shirt: '#8b5cf6', skin: '#fef3c7', power: 'ამხელს დიფფეიკსა და ჰალუცინაციებს.' },
+      { id: 'paata', name: 'პაატა', role: 'რობოტიკის ინჟინერი', hair: '#334155', shirt: '#f97316', skin: '#fcd34d', power: 'მართავს სენსორებსა და ავტონომიურ სისტემებს.' },
+      { id: 'irakli', name: 'ირაკლი', role: 'კიბერ-მცველი', hair: '#0f172a', shirt: '#06b6d4', skin: '#fde68a', power: 'იცავს პერსონალურ მონაცემებს.' },
+      { id: 'lizi', name: 'ლიზი', role: 'AI ეთიკის ელჩი', hair: '#7c2d12', shirt: '#eab308', skin: '#fef3c7', power: 'ქმნის სამართლიან და უსაფრთხო პრომპტებს.' }
+    ];
+
+    function getPixelAvatarSVG(char, size = 48) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" style="margin:0 auto; display:block;">
+          <rect x="3" y="1" width="10" height="3" fill="${char.hair}"/>
+          <rect x="2" y="3" width="12" height="2" fill="${char.hair}"/>
+          <rect x="4" y="4" width="8" height="6" fill="${char.skin}"/>
+          <rect x="5" y="6" width="2" height="2" fill="#0f172a"/>
+          <rect x="9" y="6" width="2" height="2" fill="#0f172a"/>
+          <rect x="6" y="9" width="4" height="1" fill="#b45309"/>
+          <rect x="3" y="10" width="10" height="4" fill="${char.shirt}"/>
+          <rect x="2" y="11" width="1" height="3" fill="${char.skin}"/>
+          <rect x="13" y="11" width="1" height="3" fill="${char.skin}"/>
+          <rect x="4" y="14" width="3" height="2" fill="#1e293b"/>
+          <rect x="9" y="14" width="3" height="2" fill="#1e293b"/>
+        </svg>
+      `;
+    }
+
+    const GAME_LEVELS = {
+      1: {
+        title: 'დონე 1: მონაცემთა ლაბირინთი',
+        themeBg: '#0b132b',
+        wallColor: '#1d4ed8',
+        questions: [
+          { q: 'რა არის მანქანური სწავლების (ML) მთავარი საწვავი?', opts: ['ხარისხიანი მონაცემები', 'მხოლოდ მონიტორის ზომა', 'შემთხვევითი პაროლები'], ans: 0 },
+          { q: 'რა ეწოდება ნაბიჯ-ნაბიჯ ინსტრუქციას?', opts: ['პიქსელი', 'ალგორითმი', 'ლიდარი'], ans: 1 },
+          { q: 'რომელი მეთოდი იყენებს ეტიკეტირებულ მონაცემებს?', opts: ['ზედამხედველობითი სწავლება', 'შემთხვევითი ძიება', 'არცერთი'], ans: 0 },
+          { q: 'ვინ შექმნა 1950 წელს მანქანური ინტელექტის ტესტი?', opts: ['ალან ტურინგი', 'გალილეო გალილეი', 'ნიკოლა ტესლა'], ans: 0 }
+        ]
+      },
+      2: {
+        title: 'დონე 2: დიფფეიკისა და ჰალუცინაციების ფარი',
+        themeBg: '#1e1b4b',
+        wallColor: '#7c3aed',
+        questions: [
+          { q: 'რა არის AI ჰალუცინაცია?', opts: ['დამაჯერებლად მოგონილი მცდარი ფაქტი', 'მონიტორის სიკაშკაშე', 'კოდის შენახვა'], ans: 0 },
+          { q: 'რა არის Deepfake?', opts: ['ანტივირუსი', 'AI-ით შექმნილი ყალბი ვიდეო/ხმა', 'ოპერაციული სისტემა'], ans: 1 },
+          { q: 'როგორ უნდა გადავამოწმოთ AI-ის ფაქტი?', opts: ['ბრმად დავიჯეროთ', 'გადავამოწმოთ სანდო წყაროებით', 'წავშალოთ ფაილი'], ans: 1 },
+          { q: 'რა იწვევს AI Bias-ს (მიკერძოებას)?', opts: ['ცალმხრივი მონაცემები', 'კლავიატურის დაზიანება', 'სწრაფი ქსელი'], ans: 0 }
+        ]
+      },
+      3: {
+        title: 'დონე 3: ეთიკური AI-ის ციტადელი',
+        themeBg: '#064e3b',
+        wallColor: '#059669',
+        questions: [
+          { q: 'რომელი პრომპტია უფრო ზუსტი?', opts: ['„დაწერე რამე“', '„იყავი მასწავლებელი და ამიხსენი ტრანსფორმერი 3 მაგალითით“', '„???“'], ans: 1 },
+          { q: 'რომელი ინფორმაცია არ უნდა გავუზიაროთ საჯარო AI-ს?', opts: ['პაროლები და პირადი მონაცემები', 'სასკოლო თემა', 'ზოგადი კითხვა'], ans: 0 },
+          { q: 'რას ნიშნავს გამჭვირვალობა (Transparency)?', opts: ['გასაგებია როგორ მიიღო AI-მ გადაწყვეტილება', 'გამჭვირვალე ეკრანი', 'უფასო აპლიკაცია'], ans: 0 },
+          { q: 'რომელი მექანიზმი უდევს საფუძვლად ტრანსფორმერებს?', opts: ['ყურადღების მექანიზმი (Attention)', 'ორთქლის ტურბინა', 'დისკეტა'], ans: 0 }
+        ]
+      }
+    };
+
+    const MAP_COLS = 16;
+    const MAP_ROWS = 10;
+    const BASE_MAZE = [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1],
+      [1,0,1,0,1,0,1,1,1,0,1,0,1,1,0,1],
+      [1,0,1,0,0,0,0,0,1,0,0,0,0,1,0,1],
+      [1,0,1,1,1,1,1,0,1,1,1,1,0,1,0,1],
+      [1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
+      [1,1,1,0,1,0,1,0,1,1,1,0,1,1,0,1],
+      [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,1],
+      [1,0,1,0,0,0,1,0,0,0,1,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    let gameSession = {
+      level: 1,
+      player: { x: 1, y: 1 },
+      lives: 3,
+      crystals: [],
+      enemies: [],
+      portal: { x: 14, y: 8 },
+      quizOpen: false
+    };
+
+    function initCharacterSelector() {
+      const box = document.getElementById('characterSelector');
+      box.innerHTML = '';
+      CHARACTERS.forEach(c => {
+        const card = document.createElement('div');
+        card.className = `char-card ${c.id === state.selectedCharId ? 'selected' : ''}`;
+        card.innerHTML = `
+          ${getPixelAvatarSVG(c, 48)}
+          <div style="font-weight:800; margin-top:5px; font-size:0.9rem;">${c.name}</div>
+          <div style="font-size:0.7rem; color:#94a3b8;">${c.role}</div>
+        `;
+        card.addEventListener('click', () => {
+          state.selectedCharId = c.id;
+          saveProgress();
+          initCharacterSelector();
+          updateCharDetails();
+          drawGame();
+          playTone(600, 'triangle', 0.08);
+        });
+        box.appendChild(card);
+      });
+      updateCharDetails();
+    }
+
+    function updateCharDetails() {
+      const char = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+      document.getElementById('gameHudChar').textContent = `გმირი: ${char.name}`;
+      document.getElementById('selectedCharDetails').innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${getPixelAvatarSVG(char, 54)}
+          <div>
+            <div style="font-weight:900; font-size:1.05rem;">${char.name}</div>
+            <div style="font-size:0.78rem; color:#38bdf8;">${char.role}</div>
+          </div>
+        </div>
+        <p style="font-size:0.82rem; color:#cbd5e1; margin-top:8px;">⚡ ${char.power}</p>
+      `;
+
+      document.getElementById('levelProgressList').innerHTML = [1, 2, 3].map(lvl => {
+        const done = state.completedLevels.includes(lvl);
+        return `<div>${done ? '✅' : '⬜'} <b>დონე ${lvl}:</b> ${done ? 'გავლილია' : 'გასავლელია'}</div>`;
+      }).join('');
+
+      document.getElementById('btnShowCert').style.display = state.completedLevels.length >= 3 ? 'inline-flex' : 'none';
+    }
+
+    function startLevel(lvl) {
+      gameSession.level = lvl;
+      gameSession.player = { x: 1, y: 1 };
+      gameSession.lives = 3;
+      gameSession.quizOpen = false;
+      gameSession.crystals = [
+        { x: 5, y: 1, qIdx: 0, collected: false },
+        { x: 13, y: 3, qIdx: 1, collected: false },
+        { x: 3, y: 7, qIdx: 2, collected: false },
+        { x: 9, y: 7, qIdx: 3, collected: false }
+      ];
+      gameSession.enemies = [
+        { x: 7, y: 3, dx: 1, dy: 0 },
+        { x: 11, y: 5, dx: 0, dy: 1 }
+      ];
+      if (lvl >= 2) gameSession.enemies.push({ x: 5, y: 8, dx: 1, dy: 0 });
+      if (lvl === 3) gameSession.enemies.push({ x: 14, y: 2, dx: 0, dy: 1 });
+
+      document.querySelectorAll('.level-select-btn').forEach(b => {
+        b.className = `btn ${Number(b.dataset.lvl) === lvl ? 'btn-primary' : 'btn-ghost'} level-select-btn`;
+      });
+      updateGameHud();
+      drawGame();
+    }
+
+    function updateGameHud() {
+      const col = gameSession.crystals.filter(c => c.collected).length;
+      document.getElementById('gameHudLevel').textContent = GAME_LEVELS[gameSession.level].title;
+      document.getElementById('gameHudCrystals').textContent = `კრისტალები: ${col}/4`;
+      document.getElementById('gameHudLives').textContent = `სიცოცხლე: ${'❤️'.repeat(Math.max(0, gameSession.lives))}`;
+    }
+
+    function movePlayer(dx, dy) {
+      if (gameSession.quizOpen) return;
+      const nx = gameSession.player.x + dx;
+      const ny = gameSession.player.y + dy;
+      if (nx < 0 || nx >= MAP_COLS || ny < 0 || ny >= MAP_ROWS || BASE_MAZE[ny][nx] === 1) {
+        playTone(160, 'square', 0.05);
+        return;
+      }
+      gameSession.player.x = nx;
+      gameSession.player.y = ny;
+      playTone(420, 'sine', 0.05);
+
+      const hitCrystal = gameSession.crystals.find(c => !c.collected && c.x === nx && c.y === ny);
+      if (hitCrystal) openCrystalQuiz(hitCrystal);
+
+      const collectedCount = gameSession.crystals.filter(c => c.collected).length;
+      if (nx === gameSession.portal.x && ny === gameSession.portal.y) {
+        if (collectedCount < 4) {
+          showToast(`🔒 შეაგროვე კიდევ ${4 - collectedCount} კრისტალი!`, '#f59e0b');
+        } else {
+          completeLevel();
+        }
+      }
+
+      checkEnemyCollision();
+      drawGame();
+    }
+
+    function checkEnemyCollision() {
+      const hit = gameSession.enemies.some(e => e.x === gameSession.player.x && e.y === gameSession.player.y);
+      if (hit) {
+        gameSession.lives--;
+        playErrorSound();
+        updateGameHud();
+        if (gameSession.lives <= 0) {
+          showToast('💥 სიცოცხლე ამოიწურა, დონე თავიდან იწყება.', '#ef4444');
+          startLevel(gameSession.level);
+        } else {
+          gameSession.player = { x: 1, y: 1 };
+          showToast('⚠️ მოერიდე 👾 ვირუსებს!', '#ef4444');
+        }
+      }
+    }
+
+    setInterval(() => {
+      if (!document.getElementById('tab-game').classList.contains('active') || gameSession.quizOpen) return;
+      gameSession.enemies.forEach(en => {
+        const nx = en.x + en.dx;
+        const ny = en.y + en.dy;
+        if (nx <= 0 || nx >= MAP_COLS - 1 || ny <= 0 || ny >= MAP_ROWS - 1 || BASE_MAZE[ny][nx] === 1) {
+          en.dx = -en.dx;
+          en.dy = -en.dy;
+        } else {
+          en.x = nx;
+          en.y = ny;
+        }
+      });
+      checkEnemyCollision();
+      drawGame();
+    }, 750);
+
+    function openCrystalQuiz(crystal) {
+      gameSession.quizOpen = true;
+      const qObj = GAME_LEVELS[gameSession.level].questions[crystal.qIdx];
+      const modal = document.getElementById('gameModal');
+      const content = document.getElementById('gameModalContent');
+
+      content.innerHTML = `
+        <div style="font-size:0.8rem; color:#38bdf8; font-weight:700; margin-bottom:4px;">💎 AI კრისტალის კითხვა</div>
+        <h3 style="font-size:1.05rem; margin-bottom:12px;">${qObj.q}</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${qObj.opts.map((opt, i) => `
+            <button type="button" class="btn btn-ghost" style="justify-content:flex-start; text-align:left;" data-idx="${i}">
+              <b>${['ა)', 'ბ)', 'გ)'][i]}</b> ${opt}
+            </button>
+          `).join('')}
+        </div>
+      `;
+      modal.classList.add('open');
+
+      content.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (Number(btn.dataset.idx) === qObj.ans) {
+            crystal.collected = true;
+            gameSession.quizOpen = false;
+            modal.classList.remove('open');
+            updateGameHud();
+            drawGame();
+            playSuccessSound();
+            showToast('💎 სწორია! კრისტალი მოპოვებულია!');
+          } else {
+            playErrorSound();
+            btn.style.borderColor = '#ef4444';
+            showToast('❌ არასწორია, სცადე სხვა ვარიანტი!', '#ef4444');
+          }
+        });
+      });
+    }
+
+    function completeLevel() {
+      if (!state.completedLevels.includes(gameSession.level)) {
+        state.completedLevels.push(gameSession.level);
+        saveProgress();
+        updateCharDetails();
+      }
+      playSuccessSound();
+      if (gameSession.level < 3) {
+        showToast(`🏆 დონე ${gameSession.level} გავლილია! გადადიხარ დონე ${gameSession.level + 1}-ზე!`);
+        startLevel(gameSession.level + 1);
+      } else {
+        openCertificateModal();
+      }
+    }
+
+    function openCertificateModal() {
+      const char = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+      const modal = document.getElementById('gameModal');
+      const content = document.getElementById('gameModalContent');
+      content.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:2.8rem;">🏆</div>
+          <h2 style="color:#fbbf24; margin:6px 0;">AI წიგნიერების სერტიფიკატი!</h2>
+          <p style="font-size:0.9rem; color:#cbd5e1; margin-bottom:12px;">
+            გილოცავ! შენ და გმირმა <b>${char.name}</b> წარმატებით გაიარეთ სამივე დონე!
+          </p>
+          <div style="background:#0f172a; border:2px dashed #fbbf24; border-radius:12px; padding:14px; margin-bottom:14px;">
+            ${getPixelAvatarSVG(char, 56)}
+            <div style="font-weight:800; margin-top:6px;">${char.name} — ${char.role}</div>
+            <div style="font-size:0.8rem; color:#94a3b8;">კროსვორდები: ${state.solvedCrosswords.length}/40 • დიფფეიკი: ${state.solvedDeepfakePairs.length}/10</div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnCloseCertModal">დახურვა</button>
+        </div>
+      `;
+      modal.classList.add('open');
+      document.getElementById('btnCloseCertModal').addEventListener('click', () => modal.classList.remove('open'));
+    }
+
+    function drawGame() {
+      const canvas = document.getElementById('gameCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const tile = 40;
+      const lvlCfg = GAME_LEVELS[gameSession.level];
+
+      ctx.fillStyle = lvlCfg.themeBg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let r = 0; r < MAP_ROWS; r++) {
+        for (let c = 0; c < MAP_COLS; c++) {
+          if (BASE_MAZE[r][c] === 1) {
+            ctx.fillStyle = lvlCfg.wallColor;
+            ctx.fillRect(c * tile + 2, r * tile + 2, tile - 4, tile - 4);
+          }
+        }
+      }
+
+      const allCollected = gameSession.crystals.every(c => c.collected);
+      const px = gameSession.portal.x * tile;
+      const py = gameSession.portal.y * tile;
+      ctx.fillStyle = allCollected ? '#10b981' : '#475569';
+      ctx.beginPath();
+      ctx.arc(px + tile / 2, py + tile / 2, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(allCollected ? '🚪' : '🔒', px + tile / 2, py + tile / 2 + 6);
+
+      gameSession.crystals.forEach(cr => {
+        if (!cr.collected) ctx.fillText('💎', cr.x * tile + tile / 2, cr.y * tile + tile / 2 + 7);
+      });
+      gameSession.enemies.forEach(en => {
+        ctx.fillText('👾', en.x * tile + tile / 2, en.y * tile + tile / 2 + 7);
+      });
+
+      const char = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+      const ux = gameSession.player.x * tile + 6;
+      const uy = gameSession.player.y * tile + 4;
+      ctx.fillStyle = char.hair; ctx.fillRect(ux + 4, uy, 20, 6);
+      ctx.fillStyle = char.skin; ctx.fillRect(ux + 6, uy + 6, 16, 10);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(ux + 8, uy + 9, 3, 3); ctx.fillRect(ux + 17, uy + 9, 3, 3);
+      ctx.fillStyle = char.shirt; ctx.fillRect(ux + 4, uy + 16, 20, 10);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(ux + 6, uy + 26, 6, 6); ctx.fillRect(ux + 16, uy + 26, 6, 6);
+    }
+
+    document.getElementById('btnMoveUp').addEventListener('click', () => movePlayer(0, -1));
+    document.getElementById('btnMoveDown').addEventListener('click', () => movePlayer(0, 1));
+    document.getElementById('btnMoveLeft').addEventListener('click', () => movePlayer(-1, 0));
+    document.getElementById('btnMoveRight').addEventListener('click', () => movePlayer(1, 0));
+    document.getElementById('btnResetLevel').addEventListener('click', () => {
+      startLevel(gameSession.level);
+      showToast('🔄 დონე განახლდა', '#06b6d4');
+    });
+    document.getElementById('btnShowCert').addEventListener('click', openCertificateModal);
+
+    document.querySelectorAll('.level-select-btn').forEach(btn => {
+      btn.addEventListener('click', () => startLevel(Number(btn.dataset.lvl)));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('tab-game').classList.contains('active') || gameSession.quizOpen) return;
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'w'].includes(k)) { e.preventDefault(); movePlayer(0, -1); }
+      else if (['arrowdown', 's'].includes(k)) { e.preventDefault(); movePlayer(0, 1); }
+      else if (['arrowleft', 'a'].includes(k)) { e.preventDefault(); movePlayer(-1, 0); }
+      else if (['arrowright', 'd'].includes(k)) { e.preventDefault(); movePlayer(1, 0); }
+    });
+
+    /* =========================================================================
+       6. INTERACTIVE MOCKUPS
+       ========================================================================= */
+    const MOCKUP_DATA = {
+      nn: {
+        title: 'ნეირონული ქსელის შრეები',
+        nodes: {
+          input: { name: 'შემავალი შრე (Input Layer)', desc: 'იღებს პირველად მონაცემებს — პიქსელებს, სიტყვებს ან სენსორის სიგნალებს.', example: '32x32 გამოსახულების პიქსელების სიკაშკაშე გადაეცემა პირველ შრეს.' },
+          hidden1: { name: 'ფარული შრე 1 (ნიშნები)', desc: 'წონებზე გამრავლების შემდეგ ამოიცნობს მარტივ ხაზებს, კიდეებსა და ფერებს.', example: 'პოულობს მართკუთხა ან მომრგვალებულ კონტურებს.' },
+          hidden2: { name: 'ფარული შრე 2 (აქტივაცია)', desc: 'აქტივაციის ფუნქცია ფილტრავს სიგნალებს და აერთიანებს მარტივ ნიშნებს რთულ ფორმებში.', example: 'ხაზები და კონტურები ერთიანდება ობიექტის ნაწილებად.' },
+          output: { name: 'გამომავალი შრე (Output)', desc: 'ითვლის კლასების ალბათობებს და იძლევა საბოლოო პროგნოზს.', example: '94% სწორი კლასი, 6% სხვა კლასი.' }
+        }
+      },
+      ml: {
+        title: 'მანქანური სწავლების ციკლი',
+        nodes: {
+          step1: { name: '1. მონაცემთა შეგროვება', desc: 'ვაგროვებთ მრავალფეროვან და ხარისხიან მონაცემთა ნაკრებს.', example: '5,000 ეტიკეტირებული ნიმუში.' },
+          step2: { name: '2. გაწმენდა', desc: 'ვშლით დუბლიკატებს, ვასწორებთ ხარვეზებს და ვაბალანსებთ კლასებს.', example: 'ცარიელი ველების შევსება და ნორმალიზაცია.' },
+          step3: { name: '3. წვრთნა', desc: 'მოდელი სწავლობს კანონზომიერებებს და ამცირებს შეცდომას.', example: 'წონების განახლება 30 ეპოქის განმავლობაში.' },
+          step4: { name: '4. ტესტირება', desc: 'ვამოწმებთ მოდელს უცნობ სატესტო მონაცემებზე.', example: 'სიზუსტის შეფასება (Accuracy).' },
+          step5: { name: '5. დანერგვა', desc: 'მოდელი თავსდება რეალურ პროგრამაში ან ვებ-სერვისში.', example: 'მომხმარებლის მოთხოვნებზე მყისიერი პასუხი.' },
+          step6: { name: '6. მონიტორინგი', desc: 'ვაკვირდებით შეცდომებს და ვაახლებთ მოდელს ახალი მონაცემებით.', example: 'ახალი მაგალითების დამატება.' }
+        }
+      },
+      llm: {
+        title: 'LLM და ტოკენიზაცია',
+        nodes: {
+          tok: { name: 'ტოკენიზაცია', desc: 'ტექსტი იყოფა ტოკენებად და თითოეულს ენიჭება რიცხვითი ID.', example: '„AI სწავლა“ → [2041, 7832]' },
+          emb: { name: 'ვექტორული ემბედინგი', desc: 'ტოკენები გადადის ვექტორულ სივრცეში, სადაც მსგავსი აზრები ახლოსაა.', example: 'სინონიმებს ახლო ვექტორული მიმართულება აქვთ.' },
+          att: { name: 'ყურადღების მექანიზმი', desc: 'Self-Attention აკავშირებს სიტყვებს კონტექსტის მიხედვით.', example: 'განსაზღვრავს ნაცვალსახელის სწორ მიმართებას.' },
+          pred: { name: 'შემდეგი ტოკენის პროგნოზი', desc: 'მოდელი ირჩევს ყველაზე ალბათურ შემდეგ ტოკენს.', example: 'აგენერირებს თანმიმდევრულ წინადადებას.' }
+        }
+      },
+      ethics: {
+        title: 'AI ეთიკის საყრდენები',
+        nodes: {
+          privacy: { name: 'კონფიდენციალურობა', desc: 'პირადი მონაცემებისა და პაროლების დაცვა.', example: 'არასდროს ჩაწერო პირადი ნომერი ან პაროლი AI ჩატში.' },
+          bias: { name: 'უმიკერძოებლობა', desc: 'დისკრიმინაციისა და სტერეოტიპების შემცირება.', example: 'ბალანსირებული მონაცემები სხვადასხვა ჯგუფისთვის.' },
+          hallucination: { name: 'ფაქტების გადამოწმება', desc: 'ჰალუცინაციების აღმოჩენა სანდო წყაროებით.', example: 'თარიღებისა და ციტატების გადამოწმება.' },
+          copyright: { name: 'საავტორო უფლებები', desc: 'სხვისი შრომისა და ავტორობის პატივისცემა.', example: 'წყაროსა და პლაგიატის თავიდან აცილება.' },
+          human: { name: 'ადამიანის კონტროლი', desc: 'საბოლოო გადაწყვეტილება რჩება ადამიანზე.', example: 'ექიმი და მასწავლებელი იყენებენ AI-ს დამხმარედ.' }
+        }
+      }
+    };
+
+    function renderMockup(type) {
+      document.querySelectorAll('#mockupSelector button').forEach(btn => {
+        btn.className = `btn ${btn.dataset.mockup === type ? 'btn-primary' : 'btn-ghost'}`;
+      });
+      const data = MOCKUP_DATA[type];
+      const visualBox = document.getElementById('mockupVisualArea');
+      const infoBox = document.getElementById('mockupExplanationArea');
+
+      function setExplanation(key) {
+        const node = data.nodes[key];
+        playTone(580, 'triangle', 0.08);
+        infoBox.innerHTML = `
+          <div>
+            <span class="badge-pill" style="background:rgba(6,182,212,0.2); color:#22d3ee; margin-bottom:8px;">განმარტება</span>
+            <h3 style="font-size:1.18rem; margin-bottom:8px;">${node.name}</h3>
+            <p style="color:#cbd5e1; font-size:0.92rem; margin-bottom:12px;">${node.desc}</p>
+            <div style="background:rgba(99,102,241,0.18); border-left:4px solid #6366f1; padding:11px; border-radius:8px; font-size:0.86rem;">
+              💡 <b>მაგალითი:</b> ${node.example}
+            </div>
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8;">დააწკაპუნე მაკეტის სხვა ელემენტზე.</div>
+        `;
+      }
+
+      if (type === 'nn') {
+        visualBox.innerHTML = `
+          <h4 style="margin-bottom:10px; color:#93c5fd;">${data.title} (დააწკაპუნე შრეებზე)</h4>
+          <svg width="100%" height="270" viewBox="0 0 520 260">
+            <g stroke="rgba(99,102,241,0.45)" stroke-width="2">
+              <line x1="75" y1="55" x2="200" y2="50"/><line x1="75" y1="55" x2="200" y2="110"/><line x1="75" y1="55" x2="200" y2="170"/><line x1="75" y1="55" x2="200" y2="220"/>
+              <line x1="75" y1="130" x2="200" y2="50"/><line x1="75" y1="130" x2="200" y2="110"/><line x1="75" y1="130" x2="200" y2="170"/><line x1="75" y1="130" x2="200" y2="220"/>
+              <line x1="75" y1="205" x2="200" y2="50"/><line x1="75" y1="205" x2="200" y2="110"/><line x1="75" y1="205" x2="200" y2="170"/><line x1="75" y1="205" x2="200" y2="220"/>
+              <line x1="200" y1="50" x2="325" y2="85"/><line x1="200" y1="110" x2="325" y2="85"/><line x1="200" y1="170" x2="325" y2="185"/><line x1="200" y1="220" x2="325" y2="185"/>
+              <line x1="325" y1="85" x2="445" y2="105"/><line x1="325" y1="185" x2="445" y2="175"/>
+            </g>
+            <g class="node-btn" data-key="input">
+              <circle cx="75" cy="55" r="17" fill="#06b6d4" stroke="#fff" stroke-width="2"/>
+              <circle cx="75" cy="130" r="17" fill="#06b6d4" stroke="#fff" stroke-width="2"/>
+              <circle cx="75" cy="205" r="17" fill="#06b6d4" stroke="#fff" stroke-width="2"/>
+              <text x="75" y="246" fill="#22d3ee" font-size="12" font-weight="bold" text-anchor="middle">შემავალი</text>
+            </g>
+            <g class="node-btn" data-key="hidden1">
+              <circle cx="200" cy="50" r="17" fill="#6366f1" stroke="#fff" stroke-width="2"/>
+              <circle cx="200" cy="110" r="17" fill="#6366f1" stroke="#fff" stroke-width="2"/>
+              <circle cx="200" cy="170" r="17" fill="#6366f1" stroke="#fff" stroke-width="2"/>
+              <circle cx="200" cy="220" r="17" fill="#6366f1" stroke="#fff" stroke-width="2"/>
+              <text x="200" y="246" fill="#a5b4fc" font-size="12" font-weight="bold" text-anchor="middle">ფარული 1</text>
+            </g>
+            <g class="node-btn" data-key="hidden2">
+              <circle cx="325" cy="85" r="19" fill="#8b5cf6" stroke="#fff" stroke-width="2"/>
+              <circle cx="325" cy="185" r="19" fill="#8b5cf6" stroke="#fff" stroke-width="2"/>
+              <text x="325" y="246" fill="#c4b5fd" font-size="12" font-weight="bold" text-anchor="middle">ფარული 2</text>
+            </g>
+            <g class="node-btn" data-key="output">
+              <circle cx="445" cy="105" r="19" fill="#10b981" stroke="#fff" stroke-width="2"/>
+              <circle cx="445" cy="175" r="19" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+              <text x="445" y="246" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle">გამომავალი</text>
+            </g>
+          </svg>
+        `;
+        setExplanation('input');
+      } else if (type === 'ml') {
+        visualBox.innerHTML = `
+          <h4 style="margin-bottom:12px; color:#93c5fd;">${data.title}</h4>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px; width:100%;">
+            ${Object.entries(data.nodes).map(([k, v]) => `
+              <button type="button" class="btn btn-ghost node-btn" data-key="${k}" style="flex-direction:column; padding:14px; height:96px;">
+                <span>🔄</span>
+                <span style="font-size:0.82rem; text-align:center;">${v.name}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        setExplanation('step1');
+      } else if (type === 'llm') {
+        visualBox.innerHTML = `
+          <h4 style="margin-bottom:10px; color:#93c5fd;">${data.title}</h4>
+          <div style="width:100%; margin-bottom:12px;">
+            <input type="text" id="llmDemoInput" class="input-dark" value="ხელოვნური ინტელექტი ეხმარება მოსწავლეებს" />
+            <div id="llmTokensOutput" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">
+            ${Object.entries(data.nodes).map(([k, v]) => `
+              <button type="button" class="btn btn-secondary node-btn" data-key="${k}" style="font-size:0.82rem; padding:10px;">${v.name}</button>
+            `).join('')}
+          </div>
+        `;
+        const drawToks = () => {
+          const txt = document.getElementById('llmDemoInput').value.trim();
+          const out = document.getElementById('llmTokensOutput');
+          out.innerHTML = txt ? txt.split(/\s+/).map((w, i) => `
+            <span style="background:rgba(99,102,241,0.22); border:1px solid #818cf8; padding:3px 9px; border-radius:8px; font-size:0.8rem;">
+              <b>${w}</b> <small style="color:#94a3b8;">#${1200 + w.length * 97 + i * 23}</small>
+            </span>
+          `).join('') : '';
+        };
+        document.getElementById('llmDemoInput').addEventListener('input', drawToks);
+        drawToks();
+        setExplanation('tok');
+      } else {
+        visualBox.innerHTML = `
+          <h4 style="margin-bottom:12px; color:#93c5fd;">${data.title}</h4>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; width:100%;">
+            ${Object.entries(data.nodes).map(([k, v]) => `
+              <button type="button" class="btn btn-warning node-btn" data-key="${k}" style="padding:12px 16px; font-size:0.86rem;">🛡️ ${v.name}</button>
+            `).join('')}
+          </div>
+        `;
+        setExplanation('privacy');
+      }
+
+      visualBox.querySelectorAll('.node-btn').forEach(el => {
+        el.addEventListener('click', () => setExplanation(el.dataset.key));
+      });
+    }
+
+    document.getElementById('mockupSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-mockup]');
+      if (btn) renderMockup(btn.dataset.mockup);
+    });
+
+    /* =========================================================================
+       7. TURING TEST MODULE
+       ========================================================================= */
+    const TURING_ROUNDS = [
+      {
+        q: 'რას გრძნობ, როცა დილით მაღვიძარა რეკავს და გარეთ წვიმს?',
+        human: 'აუ, საშინელებაა! 😅 კიდევ 5 წუთით მინდა ხოლმე საბანში დარჩენა, სანამ ყავას დავლევ, ვერ ვფხიზლდები.',
+        ai: 'როგორც ხელოვნურ ინტელექტს, მე არ მაქვს ფიზიკური შეგრძნებები ან ძილის საჭიროება, თუმცა წვიმიანი დილა ხშირად ასოცირდება დაღლილობასთან.',
+        hint: 'ერთი პასუხი სასაუბრო შორისდებულს („აუ“) და პირად ჩვევას შეიცავს, მეორე კი ფიზიკური შეგრძნებების არქონას აღნიშნავს.'
+      },
+      {
+        q: 'მოყევი მოკლე ხუმრობა პროგრამისტებზე.',
+        human: 'რატომ ვერ არჩევენ პროგრამისტები ჰელოუინსა და შობას? იმიტომ, რომ Oct 31 == Dec 25! 😂 კლასიკაა!',
+        ai: 'რა თქმა უნდა! აი ხუმრობა: რატომ ურჩევნიათ პროგრამისტებს სიბნელე? იმიტომ, რომ სინათლე იზიდავს ბაგებს (Bugs).',
+        hint: 'დააკვირდი სასაუბრო რეაქციასა და სტანდარტულ შესავალს („რა თქმა უნდა!“).'
+      },
+      {
+        q: 'რომელი სუპერძალა გინდა რომ გქონდეს?',
+        human: 'ალბათ ტელეპორტაცია, რომ თბილისის საცობებში აღარ ვიდგე და შესვენებაზე ზღვაზე გავჩნდე.',
+        ai: 'ტელეპორტაცია ოპტიმალური არჩევანი იქნებოდა, რადგან იგი შეამცირებდა გადაადგილების დროსა და ენერგეტიკულ დანახარჯებს.',
+        hint: 'ყოფითი მაგალითი (საცობები) vs აკადემიური ტერმინოლოგია.'
+      },
+      {
+        q: 'თუ 3 ვაშლი მაქვს და 2-ს შევჭამ, რამდენი დამრჩება?',
+        human: 'ერთი ცალი დაგრჩება, ოღონდ იმედია გემრიელი იყო! 🍎',
+        ai: 'თუ გაქვთ 3 ვაშლი და შეჭამთ 2-ს, გამოკლების (3 - 2 = 1) შედეგად დაგრჩებათ 1 ვაშლი.',
+        hint: 'ადამიანი კეთილგანწყობილ ხუმრობას ამატებს, AI კი ფორმულას წერს.'
+      }
+    ];
+
+    let turingState = {
+      roundIdx: 0,
+      totalAnswered: 0,
+      correctGuesses: 0,
+      humanSide: 'A',
+      answeredCurrent: false,
+      currentHint: '',
+      history: []
+    };
+
+    function initTuringPresetButtons() {
+      const box = document.getElementById('turingPresetQuestions');
+      box.innerHTML = '';
+      TURING_ROUNDS.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn';
+        btn.textContent = `#${idx + 1}: ${item.q.slice(0, 30)}...`;
+        btn.addEventListener('click', () => loadTuringRound(idx));
+        box.appendChild(btn);
+      });
+    }
+
+    function loadTuringRound(idx, customQuestion = null) {
+      turingState.roundIdx = idx % TURING_ROUNDS.length;
+      turingState.answeredCurrent = false;
+      turingState.humanSide = Math.random() < 0.5 ? 'A' : 'B';
+
+      document.getElementById('cardParticipantA').classList.remove('revealed-human', 'revealed-ai');
+      document.getElementById('cardParticipantB').classList.remove('revealed-human', 'revealed-ai');
+      document.getElementById('badgeRevealA').textContent = 'ფარულია';
+      document.getElementById('badgeRevealB').textContent = 'ფარულია';
+      document.getElementById('turingFeedbackBox').style.display = 'none';
+      document.getElementById('btnChooseA').disabled = false;
+      document.getElementById('btnChooseB').disabled = false;
+      document.getElementById('turingRoundBadge').textContent = `რაუნდი #${turingState.totalAnswered + 1}`;
+
+      let qText, hText, aText, hint;
+      if (customQuestion) {
+        qText = customQuestion;
+        hText = `ჰმ, საინტერესოა! ჩემი აზრით „${customQuestion.replace('?', '')}“ პირად გამოცდილებაზეა დამოკიდებული 😊`;
+        aText = `თქვენს შეკითხვაზე („${customQuestion}“) პასუხის გასაცემად განვიხილოთ ძირითადი ლოგიკური ასპექტები და კონტექსტური ფაქტორები.`;
+        hint = 'ადამიანური პასუხი ემოციური და პირადია, AI პასუხი კი ნეიტრალური და სტრუქტურირებული.';
+      } else {
+        const r = TURING_ROUNDS[turingState.roundIdx];
+        qText = r.q; hText = r.human; aText = r.ai; hint = r.hint;
+      }
+
+      turingState.currentHint = hint;
+      document.getElementById('turingCurrentQuestionText').textContent = qText;
+      document.getElementById('textParticipantA').textContent = turingState.humanSide === 'A' ? hText : aText;
+      document.getElementById('textParticipantB').textContent = turingState.humanSide === 'B' ? hText : aText;
+      playTone(520, 'sine', 0.07);
+    }
+
+    function evaluateTuringChoice(chosenSide) {
+      if (turingState.answeredCurrent) return;
+      turingState.answeredCurrent = true;
+      turingState.totalAnswered++;
+      const ok = chosenSide === turingState.humanSide;
+      if (ok) turingState.correctGuesses++;
+
+      const cA = document.getElementById('cardParticipantA');
+      const cB = document.getElementById('cardParticipantB');
+      const bA = document.getElementById('badgeRevealA');
+      const bB = document.getElementById('badgeRevealB');
+
+      if (turingState.humanSide === 'A') {
+        cA.classList.add('revealed-human'); bA.textContent = '🧑 ადამიანი';
+        cB.classList.add('revealed-ai'); bB.textContent = '🤖 AI';
+      } else {
+        cB.classList.add('revealed-human'); bB.textContent = '🧑 ადამიანი';
+        cA.classList.add('revealed-ai'); bA.textContent = '🤖 AI';
+      }
+
+      document.getElementById('btnChooseA').disabled = true;
+      document.getElementById('btnChooseB').disabled = true;
+      document.getElementById('turingScoreBadge').textContent = `სწორი ამოცნობა: ${turingState.correctGuesses} / ${turingState.totalAnswered}`;
+
+      turingState.history.push({ q: document.getElementById('turingCurrentQuestionText').textContent, ok });
+
+      const fbBox = document.getElementById('turingFeedbackBox');
+      const fbText = document.getElementById('turingFeedbackText');
+      fbBox.style.display = 'block';
+      fbBox.style.borderColor = ok ? '#10b981' : '#ef4444';
+      fbText.innerHTML = ok
+        ? `🎉 <b>სწორია!</b> ადამიანი იყო <b>მონაწილე ${turingState.humanSide}</b>. <span style="color:#94a3b8;">${turingState.currentHint}</span>`
+        : `🤖 <b>AI-მ გაიმარჯვა ამ რაუნდში!</b> ადამიანი იყო <b>მონაწილე ${turingState.humanSide}</b>. <span style="color:#94a3b8;">${turingState.currentHint}</span>`;
+
+      if (ok) playSuccessSound(); else playErrorSound();
+    }
+
+    document.getElementById('btnChooseA').addEventListener('click', () => evaluateTuringChoice('A'));
+    document.getElementById('btnChooseB').addEventListener('click', () => evaluateTuringChoice('B'));
+    document.getElementById('btnTuringAskPreset').addEventListener('click', () => loadTuringRound((turingState.roundIdx + 1) % TURING_ROUNDS.length));
+    document.getElementById('btnTuringAskCustom').addEventListener('click', () => {
+      const inp = document.getElementById('turingCustomInput');
+      const v = inp.value.trim();
+      if (!v) { showToast('✍️ ჯერ აკრიფე კითხვა!', '#f59e0b'); return; }
+      loadTuringRound(turingState.roundIdx, v);
+      inp.value = '';
+    });
+    document.getElementById('btnTuringHint').addEventListener('click', () => showToast(`💡 ${turingState.currentHint}`, '#06b6d4'));
+    document.getElementById('btnTuringNextRound').addEventListener('click', () => loadTuringRound((turingState.roundIdx + 1) % TURING_ROUNDS.length));
+    document.getElementById('btnTuringReset').addEventListener('click', () => {
+      turingState = { roundIdx: 0, totalAnswered: 0, correctGuesses: 0, humanSide: 'A', answeredCurrent: false, currentHint: '', history: [] };
+      document.getElementById('turingScoreBadge').textContent = 'სწორი ამოცნობა: 0 / 0';
+      loadTuringRound(0);
+      showToast('🔄 ტურინგის ტესტი განულდა!', '#6366f1');
+    });
+    document.getElementById('btnTuringStats').addEventListener('click', () => {
+      const modal = document.getElementById('gameModal');
+      const content = document.getElementById('gameModalContent');
+      const pct = turingState.totalAnswered ? Math.round((turingState.correctGuesses / turingState.totalAnswered) * 100) : 0;
+      content.innerHTML = `
+        <h3 style="color:#38bdf8; margin-bottom:10px;">📊 ტურინგის ტესტის სტატისტიკა</h3>
+        <p style="margin-bottom:10px;">რაუნდები: <b>${turingState.totalAnswered}</b> • სწორი: <b>${turingState.correctGuesses}</b> • სიზუსტე: <b>${pct}%</b></p>
+        <div style="max-height:190px; overflow-y:auto; background:#1e293b; padding:10px; border-radius:10px; margin-bottom:12px; font-size:0.84rem;">
+          ${turingState.history.length ? turingState.history.map((h, i) => `<div>${h.ok ? '✅' : '❌'} #${i + 1}: ${h.q}</div>`).join('') : 'ჯერ შეფასებული რაუნდები არ არის.'}
+        </div>
+        <button type="button" class="btn btn-primary" id="btnCloseTuringStats">დახურვა</button>
+      `;
+      modal.classList.add('open');
+      document.getElementById('btnCloseTuringStats').addEventListener('click', () => modal.classList.remove('open'));
+    });
+
+    const SIMULATOR_CASES = [
+      {
+        cat: '🌀 პარადოქსი',
+        q: '„ეს წინადადება მცდარია.“ — ჭეშმარიტია თუ მცდარი?',
+        eliza: 'რატომ ფიქრობთ, რომ ეს წინადადება მცდარია?',
+        llm: 'ეს მატყუარას პარადოქსია: თუ ჭეშმარიტია, მაშინ მცდარია, და პირიქით.',
+        human: 'კლასიკური თავსატეხია — ჩაკეტილ წრეზე ტრიალებს!'
+      },
+      {
+        cat: '😂 იუმორი',
+        q: 'იმდენი ვისწავლე, კომპიუტერიც ჩემთან ერთად დაიღალა!',
+        eliza: 'როგორ გრძნობთ თავს, როცა იღლებით?',
+        llm: 'გადატვირთვისას რეკომენდებულია მოკლე შესვენება კონცენტრაციის აღსადგენად.',
+        human: 'ჰაჰა, ცოტა ჰაერზე გაიარე, თორემ ორივეს დაგვჭირდება რესტარტი 😄'
+      },
+      {
+        cat: '❤️ ემოცია',
+        q: 'გული დამწყდა, მეგობარმა შეხვედრა ვერ შეძლო.',
+        eliza: 'გწყინთ, რომ შეხვედრა ვერ შედგა?',
+        llm: 'გასაგებია იმედგაცრუება; შესაძლოა მიზეზი ობიექტური იყო.',
+        human: 'მესმის შენი, იქნებ სხვა დროისთვის გადადოთ და დაურეკო?'
+      }
+    ];
+    let simRatings = {};
+
+    function rateSimulatorAgent(caseIdx, agentKey, star) {
+      simRatings[`${caseIdx}_${agentKey}`] = star;
+      renderSimulatorCase(caseIdx);
+      playTone(580 + star * 35, 'triangle', 0.08);
+      showToast(`⭐ შეფასება: ${star} / 5`, '#f59e0b');
+    }
+
+    function renderSimulatorCase(idx) {
+      document.querySelectorAll('#simCategoryButtons button').forEach((b, i) => {
+        b.className = `btn ${i === idx ? 'btn-primary' : 'btn-ghost'}`;
+      });
+      const item = SIMULATOR_CASES[idx];
+      document.getElementById('simActiveQuestion').textContent = item.q;
+      const agents = [
+        { key: 'eliza', name: '1966: ELIZA', text: item.eliza, color: '#f59e0b' },
+        { key: 'llm', name: 'თანამედროვე LLM', text: item.llm, color: '#06b6d4' },
+        { key: 'human', name: 'ადამიანი', text: item.human, color: '#10b981' }
+      ];
+      document.getElementById('simCardsContainer').innerHTML = agents.map(ag => {
+        const cur = simRatings[`${idx}_${ag.key}`] || 0;
+        return `
+          <div class="participant-card" style="border-color:${ag.color};">
+            <div>
+              <h4 style="color:${ag.color}; margin-bottom:8px;">${ag.name}</h4>
+              <div class="turing-bubble">${ag.text}</div>
+            </div>
+            <div>
+              <div style="font-size:0.78rem; color:#94a3b8;">შეფასება (1–5):</div>
+              <div class="rate-stars">
+                ${[1,2,3,4,5].map(s => `<button type="button" class="rate-btn ${cur === s ? 'active' : ''}" onclick="rateSimulatorAgent(${idx}, '${ag.key}', ${s})">${s}★</button>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('turingModeTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tmode]');
+      if (!btn) return;
+      document.querySelectorAll('#turingModeTabs button').forEach(b => b.className = 'btn btn-ghost');
+      btn.className = 'btn btn-primary';
+      const mode = btn.dataset.tmode;
+      document.getElementById('turing-mode-judge').style.display = mode === 'judge' ? 'block' : 'none';
+      document.getElementById('turing-mode-simulator').style.display = mode === 'simulator' ? 'block' : 'none';
+      document.getElementById('turing-mode-theory').style.display = mode === 'theory' ? 'block' : 'none';
+    });
+
+    /* =========================================================================
+       8. 10 DEEPFAKE VS REAL IMAGE PAIRS + 7-CHARACTER DISCUSSION CHAT
+       ========================================================================= */
+    function renderPairSvg(sceneType, variant) {
+      // variant: 'real' or 'fake' with distinct visual forensics cues in SVG
+      const isFake = variant === 'fake';
+      const skyGrad = isFake ? '#3b0764' : '#0f172a';
+      const accentColor = isFake ? '#f43f5e' : '#38bdf8';
+
+      return `
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg_${sceneType}_${variant}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${skyGrad}"/>
+              <stop offset="100%" stop-color="#090d1a"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="200" fill="url(#bg_${sceneType}_${variant})"/>
+
+          <!-- Sun / Light source -->
+          <circle cx="${isFake ? 255 : 65}" cy="42" r="22" fill="${isFake ? '#fb7185' : '#fbbf24'}" opacity="0.85"/>
+
+          <!-- Background horizon / lab elements -->
+          <rect x="0" y="142" width="320" height="58" fill="#131c36"/>
+          <line x1="0" y1="142" x2="320" y2="142" stroke="${accentColor}" stroke-opacity="0.45" stroke-width="2"/>
+
+          <!-- Subject silhouette & face -->
+          <ellipse cx="160" cy="152" rx="46" ry="26" fill="#1e293b" stroke="${accentColor}" stroke-width="1.5"/>
+          <circle cx="160" cy="96" r="34" fill="#fcd34d"/>
+
+          <!-- Eyes (fake has mismatched/glitched iris size) -->
+          <circle cx="147" cy="90" r="${isFake ? 6.5 : 4.5}" fill="#0f172a"/>
+          <circle cx="173" cy="90" r="${isFake ? 3.2 : 4.5}" fill="#0f172a"/>
+          <circle cx="148" cy="89" r="1.5" fill="#fff"/>
+          <circle cx="174" cy="89" r="1.5" fill="#fff"/>
+
+          <!-- Mouth -->
+          <path d="${isFake ? 'M 148 112 Q 160 104 173 113' : 'M 149 111 Q 160 119 171 111'}" stroke="#7c2d12" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+          <!-- Hands / Fingers (fake shows extra/distorted digit) -->
+          <rect x="92" y="138" width="22" height="14" rx="5" fill="#fcd34d"/>
+          <rect x="206" y="138" width="22" height="14" rx="5" fill="#fcd34d"/>
+          ${isFake ? `
+            <rect x="210" y="128" width="4" height="11" rx="2" fill="#fcd34d"/>
+            <rect x="216" y="127" width="4" height="12" rx="2" fill="#fcd34d"/>
+            <rect x="222" y="128" width="4" height="11" rx="2" fill="#fcd34d"/>
+            <rect x="228" y="130" width="4" height="10" rx="2" fill="#fcd34d"/>
+          ` : `
+            <rect x="212" y="130" width="4" height="9" rx="2" fill="#fcd34d"/>
+            <rect x="218" y="130" width="4" height="9" rx="2" fill="#fcd34d"/>
+            <rect x="224" y="131" width="4" height="8" rx="2" fill="#fcd34d"/>
+          `}
+
+          <!-- Shadow (real aligns with light source on left; fake goes toward light) -->
+          <ellipse cx="${isFake ? 85 : 225}" cy="168" rx="34" ry="8" fill="#000" opacity="0.45"/>
+
+          <!-- Subtle forensic tag -->
+          <rect x="10" y="10" width="142" height="22" rx="6" fill="rgba(15,23,42,0.82)"/>
+          <text x="18" y="25" fill="#e2e8f0" font-size="11" font-weight="bold">სცენა #${sceneType} • ${isFake ? 'სინთეტიკა' : 'კამერა'}</text>
+        </svg>
+      `;
+    }
+
+    const DEEPFAKE_PAIRS = [
+      {
+        id: 1, title: 'სამეცნიერო კონფერენციის სპიკერი',
+        fakeSide: 'A',
+        metaA: 'ფორმატი: PNG • განათება: მარჯვნიდან, ჩრდილი: მარცხნივ • ხელი: 4 თითი',
+        metaB: 'ფორმატი: RAW/JPG • განათება: მარცხნიდან, ჩრდილი: მარჯვნივ • ხელი: სტანდარტული',
+        hint: 'დააკვირდი მარჯვენა ხელის თითებს და ჩრდილის მიმართულებას სინათლის წყაროსთან მიმართებაში!',
+        reason: 'სურათი A არის დიფფეიკი: ხელზე ზედმეტი თითი ჩანს და განათების/ჩრდილის ლოგიკა დარღვეულია, ხოლო სურათი B რეალურია.'
+      },
+      {
+        id: 2, title: 'ლაბორატორიის ექსპერიმენტი',
+        fakeSide: 'B',
+        metaA: 'თვალის გუგები: სიმეტრიული • კიდეები: მკაფიო • ფონი: თანმიმდევრული',
+        metaB: 'თვალის გუგები: ასიმეტრიული • ღიმილის ხაზი: შებრუნებული • ხმაურის არტეფაქტი',
+        hint: 'შეადარე თვალების ზომა და პირის კუთხეების მოხაზულობა ორივე სურათზე.',
+        reason: 'სურათი B არის დიფფეიკი: თვალის გუგები ასიმეტრიულია და დიფუზიური გენერაციის არტეფაქტები შეინიშნება; სურათი A რეალურია.'
+      },
+      {
+        id: 3, title: 'ქალაქის ტექნო-პარკი',
+        fakeSide: 'A',
+        metaA: 'მზე მარჯვნივ, ჩრდილი მარცხნივ • ტექსტურა: გლუვი „პლასტმასის“ ეფექტი',
+        metaB: 'მზე მარცხნივ, ჩრდილი მარჯვნივ • ბუნებრივი კონტრასტი',
+        hint: 'შეამოწმე სინათლის წყაროსა და ჩრდილის მდებარეობა.',
+        reason: 'სურათი A დიფფეიკია — ჩრდილი არ შეესაბამება ფიზიკური განათების წესებს. სურათი B რეალურია.'
+      },
+      {
+        id: 4, title: 'ახალგაზრდა გამომგონებლის პორტრეტი',
+        fakeSide: 'B',
+        metaA: 'პროპორციები: ბუნებრივი • თითები: 3 ხილული თითი • მიმიკა: თანმიმდევრული',
+        metaB: 'პროპორციები: დარღვეული • 4 თითი • ზედმეტი ვიზუალური ხმაური',
+        hint: 'დააკვირდი მარჯვენა ხელის თითების რაოდენობას.',
+        reason: 'სურათი B დიფფეიკია (გენერაციული ხარვეზი თითებზე და მიმიკაში). სურათი A რეალურია.'
+      },
+      { id: 5, title: 'რობოტიკის შეჯიბრება', fakeSide: 'A', metaA: 'ჩრდილი მარცხნივ მიუხედავად მარჯვენა სინათლისა • 4 თითი', metaB: 'ჩრდილი სწორად ეცემა მარჯვნივ • სტანდარტული პროპორცია', hint: 'შეამოწმე ჩრდილი და ხელის დეტალები სურათ A-ზე.', reason: 'სურათი A დიფფეიკია, სურათი B კი რეალური გამოსახულებაა.' },
+      { id: 6, title: 'ციფრული ბიბლიოთეკის დარბაზი', fakeSide: 'B', metaA: 'თვალები თანაბარია • ბუნებრივი ღიმილი', metaB: 'ასიმეტრიული თვალები • ხელოვნური სიგლუვე', hint: 'დააკვირდი თვალის ზომას და სახის სიმეტრიას.', reason: 'სურათი B დიფფეიკია (ასიმეტრიული თვალები და AI არტეფაქტი). სურათი A რეალურია.' },
+      { id: 7, title: 'მწვანე ენერგიის სადგური', fakeSide: 'A', metaA: 'ჩრდილის ანომალია • ზედმეტი დეტალი ხელზე', metaB: 'ფიზიკურად თანმიმდევრული განათება და ჩრდილი', hint: 'შეადარე განათება და ჩრდილის მიმართულება.', reason: 'სურათი A დიფფეიკია, სურათი B რეალურია.' },
+      { id: 8, title: 'კიბერუსაფრთხოების ჰაკათონი', fakeSide: 'B', metaA: 'ბუნებრივი სახის გამომეტყველება', metaB: 'დარღვეული მიმიკა და თითების რაოდენობა', hint: 'ყურადღება მიაქციე პირის მოხაზულობასა და ხელს.', reason: 'სურათი B დიფფეიკია, სურათი A რეალურია.' },
+      { id: 9, title: 'კოსმოსური მისიის ბრიფინგი', fakeSide: 'A', metaA: 'არალოგიკური ჩრდილი და 4 თითი', metaB: 'სწორი ჩრდილი და ბუნებრივი პროპორციები', hint: 'შეამოწმე ჩრდილის მხარე.', reason: 'სურათი A დიფფეიკია, სურათი B რეალურია.' },
+      { id: 10, title: 'ფინალური გამოფენა: AI ეთიკა', fakeSide: 'B', metaA: 'სიმეტრიული თვალები და ბუნებრივი კონტური', metaB: 'თვალების სხვაობა და გენერაციული არტეფაქტი', hint: 'დააკვირდი თვალებსა და სახის დეტალებს.', reason: 'სურათი B დიფფეიკია, სურათი A რეალურია.' }
+    ];
+
+    let currentDfIndex = 0;
+    let activeDfCharacterFilter = 'all';
+
+    function initDfPairPills() {
+      const strip = document.getElementById('dfPairSelector');
+      strip.innerHTML = '';
+      DEEPFAKE_PAIRS.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const solved = state.solvedDeepfakePairs.includes(p.id);
+        btn.className = `df-pair-btn ${idx === currentDfIndex ? 'active' : ''} ${solved ? 'solved-pair' : ''}`;
+        btn.textContent = `${solved ? '✅' : '🖼'} წყვილი #${p.id}`;
+        btn.addEventListener('click', () => loadDeepfakePair(idx));
+        strip.appendChild(btn);
+      });
+    }
+
+    function loadDeepfakePair(idx) {
+      currentDfIndex = (idx + DEEPFAKE_PAIRS.length) % DEEPFAKE_PAIRS.length;
+      const pair = DEEPFAKE_PAIRS[currentDfIndex];
+      const realSide = pair.fakeSide === 'A' ? 'B' : 'A';
+
+      document.getElementById('dfPairSubtitle').textContent = `წყვილი #${pair.id} / 10 — „${pair.title}“`;
+      document.getElementById('dfSvgA').innerHTML = renderPairSvg(pair.id, pair.fakeSide === 'A' ? 'fake' : 'real');
+      document.getElementById('dfSvgB').innerHTML = renderPairSvg(pair.id, pair.fakeSide === 'B' ? 'fake' : 'real');
+      document.getElementById('dfMetaA').textContent = pair.metaA;
+      document.getElementById('dfMetaB').textContent = pair.metaB;
+
+      document.getElementById('dfCardA').classList.remove('is-deepfake-revealed', 'is-real-revealed');
+      document.getElementById('dfCardB').classList.remove('is-deepfake-revealed', 'is-real-revealed');
+      document.getElementById('dfVerdictA').textContent = 'შესამოწმებელი';
+      document.getElementById('dfVerdictB').textContent = 'შესამოწმებელი';
+      document.getElementById('btnChooseFakeA').disabled = false;
+      document.getElementById('btnChooseFakeB').disabled = false;
+
+      document.getElementById('dfExplanationText').innerHTML = `
+        დააკვირდი <b>სურათ A-ს</b> და <b>სურათ B-ს</b>. აირჩიე რომელია დიფფეიკი, გამოიყენე ლუპის მინიშნება ან განიხილე გუნდთან დისკუსიის ჩატში!
+      `;
+
+      initDfPairPills();
+      seedPairDiscussion(pair, realSide);
+    }
+
+    function selectDeepfakeChoice(chosenSide) {
+      const pair = DEEPFAKE_PAIRS[currentDfIndex];
+      const isCorrect = chosenSide === pair.fakeSide;
+      const cardA = document.getElementById('dfCardA');
+      const cardB = document.getElementById('dfCardB');
+      const vA = document.getElementById('dfVerdictA');
+      const vB = document.getElementById('dfVerdictB');
+
+      if (pair.fakeSide === 'A') {
+        cardA.classList.add('is-deepfake-revealed');
+        vA.textContent = '🚨 დიფფეიკი';
+        cardB.classList.add('is-real-revealed');
+        vB.textContent = '✅ რეალური';
+      } else {
+        cardB.classList.add('is-deepfake-revealed');
+        vB.textContent = '🚨 დიფფეიკი';
+        cardA.classList.add('is-real-revealed');
+        vA.textContent = '✅ რეალური';
+      }
+
+      document.getElementById('btnChooseFakeA').disabled = true;
+      document.getElementById('btnChooseFakeB').disabled = true;
+
+      if (isCorrect && !state.solvedDeepfakePairs.includes(pair.id)) {
+        state.solvedDeepfakePairs.push(pair.id);
+        saveProgress();
+        initDfPairPills();
+      }
+
+      document.getElementById('dfExplanationText').innerHTML = `
+        <div style="margin-bottom:6px; font-weight:800; color:${isCorrect ? '#34d399' : '#f87171'};">
+          ${isCorrect ? '🎉 სწორი ამოცნობა! შენ სწორად იპოვე დიფფეიკი!' : '❌ არასწორი არჩევანი — დიფფეიკი იყო სურათი ' + pair.fakeSide + '.'}
+        </div>
+        <div>${pair.reason}</div>
+      `;
+
+      appendDiscussionMsg('ნინი', `🕵️‍♀️ პასუხი გაიხსნა! ${pair.reason}`);
+      if (isCorrect) playSuccessSound(); else playErrorSound();
+    }
+
+    document.getElementById('btnChooseFakeA').addEventListener('click', () => selectDeepfakeChoice('A'));
+    document.getElementById('btnChooseFakeB').addEventListener('click', () => selectDeepfakeChoice('B'));
+    document.getElementById('btnDfLoupe').addEventListener('click', () => {
+      const pair = DEEPFAKE_PAIRS[currentDfIndex];
+      playTone(660, 'triangle', 0.12);
+      showToast(`🔍 ლუპის მინიშნება: ${pair.hint}`, '#06b6d4');
+      appendDiscussionMsg('ირაკლი', `🔍 ლუპით დავაკვირდი: ${pair.hint}`);
+    });
+    document.getElementById('btnDfNextPair').addEventListener('click', () => loadDeepfakePair(currentDfIndex + 1));
+    document.getElementById('btnDfResetAll').addEventListener('click', () => {
+      state.solvedDeepfakePairs = [];
+      saveProgress();
+      loadDeepfakePair(0);
+      showToast('🔄 დიფფეიკის პროგრესი განულდა!', '#ec4899');
+    });
+
+    // Discussion Chat with all 7 characters
+    function initDfCharacterStrip() {
+      const strip = document.getElementById('dfCharacterStrip');
+      strip.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `df-char-pill ${activeDfCharacterFilter === 'all' ? 'active' : ''}`;
+      allBtn.textContent = '👥 ყველა (7)';
+      allBtn.addEventListener('click', () => {
+        activeDfCharacterFilter = 'all';
+        initDfCharacterStrip();
+      });
+      strip.appendChild(allBtn);
+
+      CHARACTERS.forEach(c => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `df-char-pill ${activeDfCharacterFilter === c.id ? 'active' : ''}`;
+        pill.textContent = `${c.name}`;
+        pill.addEventListener('click', () => {
+          activeDfCharacterFilter = c.id;
+          initDfCharacterStrip();
+          const pair = DEEPFAKE_PAIRS[currentDfIndex];
+          appendDiscussionMsg(c.name, `${c.power} წყვილში #${pair.id} („${pair.title}“) შეამოწმე: ${pair.hint}`);
+        });
+        strip.appendChild(pill);
+      });
+    }
+
+    function appendDiscussionMsg(senderName, text, isUser = false) {
+      const box = document.getElementById('dfDiscussionMessages');
+      const div = document.createElement('div');
+      div.className = `msg ${isUser ? 'user' : 'bot'}`;
+      div.innerHTML = isUser ? text : `<strong style="color:#38bdf8;">${senderName}:</strong> ${text}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function seedPairDiscussion(pair) {
+      const box = document.getElementById('dfDiscussionMessages');
+      box.innerHTML = '';
+      appendDiscussionMsg('გიგი', `გამარჯობა! წყვილში #${pair.id} („${pair.title}“) ვნახოთ განათება და კონტურები.`);
+      appendDiscussionMsg('ნინი', `როგორც Deepfake დეტექტივი, გირჩევთ დააკვირდეთ თითებსა და თვალებს — ხშირად სწორედ აქ ჩანს ხარვეზი.`);
+    }
+
+    document.getElementById('btnDfTeamAnalyze').addEventListener('click', () => {
+      const pair = DEEPFAKE_PAIRS[currentDfIndex];
+      appendDiscussionMsg('თეა', `📊 მონაცემთა ანალიზით: ${pair.metaA}`);
+      setTimeout(() => {
+        appendDiscussionMsg('ლიზი', `⚖️ ეთიკური წესია: არ გავავრცელოთ გადაუმოწმებელი ფოტო! მინიშნება: ${pair.hint}`);
+      }, 220);
+      playTone(560, 'triangle', 0.1);
+    });
+
+    document.getElementById('btnDfClearChat').addEventListener('click', () => {
+      document.getElementById('dfDiscussionMessages').innerHTML = '';
+      showToast('🧹 დისკუსიის ჩატი გასუფთავდა', '#94a3b8');
+    });
+
+    document.getElementById('dfDiscussionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('dfDiscussionInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      appendDiscussionMsg('მოსწავლე', txt, true);
+      inp.value = '';
+
+      const responder = activeDfCharacterFilter === 'all'
+        ? CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)]
+        : (CHARACTERS.find(c => c.id === activeDfCharacterFilter) || CHARACTERS[0]);
+
+      const pair = DEEPFAKE_PAIRS[currentDfIndex];
+      setTimeout(() => {
+        appendDiscussionMsg(responder.name, `საინტერესო მოსაზრებაა „${txt}“-ზე! წყვილში #${pair.id} გაითვალისწინე: ${pair.hint}`);
+        playTone(620, 'sine', 0.08);
+      }, 240);
+    });
+
+    /* =========================================================================
+       9. AI CHATBOT „გონი“ (ANSWERS TYPED QUESTIONS ACROSS CURRICULUM)
+       ========================================================================= */
+    const BOT_KNOWLEDGE = [
+      { keys: ['გამარჯობა', 'სალამი', 'მოგესალმები', 'ვინ ხარ'], reply: 'გამარჯობა! 👋 მე ვარ <b>„გონი“</b> — მე-10 კლასის AI წიგნიერების ასისტენტი. მკითხე ნებისმიერი საკითხი 40 კროსვორდიდან, დიფფეიკის ამოცნობიდან ან ტურინგის ტესტიდან!' },
+      { keys: ['რა არის ai', 'ხელოვნური ინტელექტი', 'განმარტება'], reply: '🤖 <b>ხელოვნური ინტელექტი (AI)</b> არის სისტემების შექმნის მეცნიერება, რომლებსაც შეუძლიათ მონაცემებიდან სწავლა, კანონზომიერებების პოვნა, ენის გაგება და გადაწყვეტილების მიღება.' },
+      { keys: ['დიფფეიკ', 'deepfake', 'ყალბ', 'ამოვიცნო'], reply: '🕵️ <b>Deepfake</b> არის AI-ით შექმნილი ყალბი ვიდეო, ფოტო ან ხმა. ამოსაცნობად დააკვირდი თვალების სიმეტრიას, თითების რაოდენობას, ჩრდილის მიმართულებას და გადაამოწმე წყარო.' },
+      { keys: ['ტურინგ', 'ჩინური ოთახი', 'eliza', 'სერლი'], reply: '🧪 <b>ტურინგის ტესტი (1950)</b> ამოწმებს, შეუძლია თუ არა მანქანას ადამიანის მსგავსი დიალოგი. ჯონ სერლის <b>„ჩინური ოთახი“</b> კი გვიჩვენებს, რომ წესებით სიმბოლოების დამუშავება (სინტაქსი) ყოველთვის არ ნიშნავს გაგებას (სემანტიკას).' },
+      { keys: ['მანქანური სწავლება', 'ml', 'ზედამხედველობით', 'უზედამხედველო', 'განმამტკიცებელ'], reply: '⚙️ <b>მანქანური სწავლების (ML)</b> ძირითადი სახეებია: <b>ზედამხედველობითი</b> (ეტიკეტირებული მონაცემებით), <b>უზედამხედველო</b> (კლასტერებისა და ანომალიების პოვნა) და <b>განმამტკიცებელი</b> (ჯილდოსა და სასჯელის პრინციპით).' },
+      { keys: ['ნეირონ', 'ტრანსფორმერ', 'ტოკენ', 'ჰალუცინაცია', 'პრომპტ'], reply: '🧠 <b>ნეირონული ქსელები</b> მუშაობენ შრეებითა და წონებით; <b>ტრანსფორმერები</b> იყენებენ ყურადღების მექანიზმს; <b>ჰალუცინაცია</b> კი მოგონილი მცდარი ფაქტია, ამიტომ ყოველთვის გადაამოწმე პასუხები!' },
+      { keys: ['კროსვორდ', 'მინიშნება', 'დახმარება'], reply: () => {
+        const cw = BUILT_CROSSWORDS[state.currentCwIndex];
+        const w = cw.words[0];
+        return `🧩 მიმდინარე კროსვორდია <b>#${cw.id}: „${cw.title}“</b>. ერთ-ერთი სიტყვაა <b>„${w.word[0]}...${w.word[w.word.length - 1]}“</b> (${w.word.length} ასო) — <i>${w.clue}</i>.`;
+      }}
+    ];
+
+    function getBotResponse(userText) {
+      const q = userText.trim().toLowerCase();
+      for (const item of BOT_KNOWLEDGE) {
+        if (item.keys.some(k => q.includes(k))) {
+          return typeof item.reply === 'function' ? item.reply() : item.reply;
+        }
+      }
+      // Search matching words across all 40 crosswords
+      for (const cw of BUILT_CROSSWORDS) {
+        for (const w of cw.words) {
+          if (q.includes(w.word.toLowerCase()) || w.clue.toLowerCase().includes(q)) {
+            return `📚 ტერმინი <b>„${w.word}“</b> გვხვდება კროსვორდში <b>#${cw.id} (${cw.title})</b>: ${w.clue}.`;
+          }
+        }
+      }
+      return `🤔 კარგი შეკითხვაა („<i>${userText}</i>“)! სცადე მკითხო კონკრეტული ცნება მე-10 კლასის პროგრამიდან — მაგალითად: <i>„რა არის AI?“</i>, <i>„როგორ ამოვიცნოთ დიფფეიკი?“</i>, <i>„რა არის ტურინგის ტესტი?“</i> ან <i>„მომეცი კროსვორდის მინიშნება“</i>.`;
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 პასუხი დაკოპირდა!');
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('ხმოვანი სინთეზი ამ ბრაუზერში მიუწვდომელია', '#f59e0b');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ka-GE';
+      window.speechSynthesis.speak(u);
+      showToast('🔊 იკითხება პასუხი...', '#06b6d4');
+    }
+
+    function appendBotBubble(targetEl, sender, html) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.innerHTML = html;
+      if (sender === 'bot') {
+        const plain = div.textContent || div.innerText || '';
+        const act = document.createElement('div');
+        act.className = 'msg-actions';
+        const cBtn = document.createElement('button');
+        cBtn.type = 'button'; cBtn.className = 'msg-mini-btn'; cBtn.textContent = '📋 კოპირება';
+        cBtn.addEventListener('click', () => copyText(plain));
+        const sBtn = document.createElement('button');
+        sBtn.type = 'button'; sBtn.className = 'msg-mini-btn'; sBtn.textContent = '🔊 მოსმენა';
+        sBtn.addEventListener('click', () => speakText(plain));
+        act.appendChild(cBtn); act.appendChild(sBtn);
+        div.appendChild(act);
+      }
+      targetEl.appendChild(div);
+      targetEl.scrollTop = targetEl.scrollHeight;
+    }
+
+    function sendBotQuery(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      const mainBox = document.getElementById('chatMessages');
+      const floatBox = document.getElementById('floatingChatMessages');
+      appendBotBubble(mainBox, 'user', clean);
+      appendBotBubble(floatBox, 'user', clean);
+      playTone(500, 'sine', 0.07);
+
+      setTimeout(() => {
+        const ans = getBotResponse(clean);
+        appendBotBubble(mainBox, 'bot', ans);
+        appendBotBubble(floatBox, 'bot', ans);
+        playTone(640, 'triangle', 0.09);
+      }, 220);
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('chatInput');
+      sendBotQuery(inp.value);
+      inp.value = '';
+    });
+
+    document.getElementById('floatingChatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('floatingChatInput');
+      sendBotQuery(inp.value);
+      inp.value = '';
+    });
+
+    document.getElementById('chatQuickChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (btn && btn.dataset.q) sendBotQuery(btn.dataset.q);
+    });
+
+    document.getElementById('btnClearChat').addEventListener('click', () => {
+      document.getElementById('chatMessages').innerHTML = '';
+      document.getElementById('floatingChatMessages').innerHTML = '';
+      appendBotBubble(document.getElementById('chatMessages'), 'bot', 'ჩატი გასუფთავდა! აკრიფე ნებისმიერი კითხვა.');
+    });
+
+    document.getElementById('btnBotRandomQuiz').addEventListener('click', () => {
+      const cw = BUILT_CROSSWORDS[Math.floor(Math.random() * BUILT_CROSSWORDS.length)];
+      const w = cw.words[Math.floor(Math.random() * cw.words.length)];
+      sendBotQuery(`მინიშნება თემაზე ${cw.title}: ${w.clue}`);
+    });
+
+    /* =========================================================================
+       10. INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateDashboardStats();
+      loadCrossword(0);
+      initCharacterSelector();
+      startLevel(1);
+      renderMockup('nn');
+      initTuringPresetButtons();
+      loadTuringRound(0);
+      document.getElementById('simCategoryButtons').innerHTML = SIMULATOR_CASES.map((c, idx) =>
+        `<button type="button" class="btn ${idx === 0 ? 'btn-primary' : 'btn-ghost'}" onclick="renderSimulatorCase(${idx})">${c.cat}</button>`
+      ).join('');
+      renderSimulatorCase(0);
+      initDfCharacterStrip();
+      loadDeepfakePair(0);
+
+      const welcome = 'გამარჯობა! 👋 მე ვარ ბოტი <b>„გონი“</b>. აკრიფე ნებისმიერი კითხვა მე-10 კლასის AI წიგნიერების პროგრამიდან!';
+      appendBotBubble(document.getElementById('chatMessages'), 'bot', welcome);
+      appendBotBubble(document.getElementById('floatingChatMessages'), 'bot', welcome);
+    });
+  </script>
+</body>
+</html>
